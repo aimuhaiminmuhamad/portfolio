@@ -14,7 +14,7 @@ interface InteractiveObjectProps {
   children: ReactNode
 }
 
-/** Pembungkus objek meja: rim glow + label saat hover, dan zoom kamera saat diklik. */
+/** Pembungkus objek meja: rim glow saat hover atau difokus kamera, label saat hover, zoom saat diklik. */
 export function InteractiveObject({
   node,
   labelPosition,
@@ -23,8 +23,8 @@ export function InteractiveObject({
   const [hovered, setHovered] = useState(false)
   const isTransitioning = useSceneStore((state) => state.isTransitioning)
   const isFocused = useSceneStore((state) => state.focusedNode === node)
-  const highlighted = hovered && !isTransitioning && !isFocused
-  useCursor(highlighted)
+  const canTravel = hovered && !isTransitioning && !isFocused
+  useCursor(canTravel)
   const language = useLanguage()
   const label = TRAVEL_NODES.find(({ id }) => id === node)?.label[language]
 
@@ -44,8 +44,8 @@ export function InteractiveObject({
       onPointerOut={() => setHovered(false)}
     >
       {/* Rim glow digambar efek Outline di Experience. */}
-      <Select enabled={highlighted}>{children}</Select>
-      {highlighted && (
+      <Select enabled={canTravel || isFocused}>{children}</Select>
+      {canTravel && (
         <Html center position={labelPosition} style={{ pointerEvents: 'none' }}>
           <span className="rounded border border-cyan-400/50 bg-slate-950/80 px-2 py-1 font-mono text-xs whitespace-nowrap text-cyan-200">
             {label}

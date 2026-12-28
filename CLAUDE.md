@@ -91,6 +91,7 @@ WebsitePorto/
 │   ├── App.tsx
 │   └── main.tsx
 ├── CLAUDE.md                     # File panduan ini
+├── PROGRESS.md                   # Status proyek & daftar yang belum selesai
 └── xr_3d_portfolio_flow.md       # Spesifikasi flow & transisi
 ```
 
@@ -113,3 +114,10 @@ Saat menulis atau memodifikasi kode, patuhi aturan berikut:
    * Batasi efek *Bloom* hanya pada material `emissive` dengan `toneMapped={false}` agar teks dan UI tetap tajam.
 4. **Data-Driven Waypoints:**
    * Semua koordinat kamera, target `lookAt`, FOV, dan durasi transisi wajib dibaca dari `src/data/waypoints.ts` agar mudah di-tweak.
+
+---
+
+## 5. Progress
+
+* Saat user mengetik "progress" (atau meminta melanjutkan), baca `PROGRESS.md`, cocokkan dengan `git log` dan `git status`, lalu ringkas status dan langkah berikutnya.
+* Perbarui `PROGRESS.md` setiap kali sebuah pekerjaan selesai.

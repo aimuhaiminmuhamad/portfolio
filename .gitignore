@@ -28,3 +28,6 @@ ss_*
 
 # Gambar asli sertifikat; website memakai versi .webp
 public/certificates/*.png
+
+# Catatan progres lokal
+PROGRESS.md

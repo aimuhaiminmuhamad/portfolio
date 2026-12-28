@@ -102,7 +102,7 @@ export function PortfolioPanel() {
     <aside
       aria-label={node.label[language]}
       inert={!isOpen}
-      className={`fixed inset-x-3 bottom-3 z-10 flex max-h-[42svh] flex-col rounded-lg border bg-slate-950/75 backdrop-blur-md transition duration-500 ease-out motion-reduce:transition-none wide:top-1/2 wide:right-3 wide:bottom-auto wide:left-auto wide:max-h-[calc(100svh-1.5rem)] wide:w-80 wide:-translate-y-1/2 full:right-8 full:max-h-[84svh] full:w-88 ${
+      className={`fixed inset-x-3 bottom-3 z-10 flex max-h-[42svh] flex-col rounded-lg border bg-slate-950/75 backdrop-blur-md transition duration-500 ease-out motion-reduce:transition-none wide:top-14 wide:right-3 wide:bottom-auto wide:left-auto wide:max-h-[calc(100svh-4.25rem)] wide:w-80 full:top-1/2 full:right-8 full:max-h-[84svh] full:w-88 full:-translate-y-1/2 ${
         isCertificates ? 'border-amber-300/40' : 'border-cyan-400/40'
       } ${
         isOpen

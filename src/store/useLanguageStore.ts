@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { LANGUAGES, type Language } from '../i18n/languages';
+import { LANGUAGES, languageForCountry, type Language } from '../i18n/languages';
 
 const STORAGE_KEY = 'portfolio-language';
 
@@ -16,11 +16,15 @@ function readSaved() {
   }
 }
 
-/** Pilihan tersimpan, lalu bahasa browser, lalu Inggris. */
+/** Pilihan tersimpan, lalu negara (dari netlify/edge-functions/country.ts), lalu bahasa browser, lalu Inggris. */
 function detectLanguage(): Language {
   const saved = readSaved();
   if (isLanguage(saved)) return saved;
-  return navigator.languages.map((tag) => tag.split('-')[0]).find(isLanguage) ?? 'en';
+  return (
+    languageForCountry(document.documentElement.dataset.country) ??
+    navigator.languages.map((tag) => tag.split('-')[0]).find(isLanguage) ??
+    'en'
+  );
 }
 
 function applyToDocument(language: Language) {

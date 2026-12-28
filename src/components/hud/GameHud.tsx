@@ -16,14 +16,20 @@ export function GameHud() {
   // Di layar kecil daftar ikon bisa digulir; jaga ikon aktif tetap terlihat.
   const list = useRef<HTMLUListElement>(null)
   useEffect(() => {
-    const element = list.current
-    const active = element?.querySelector<HTMLElement>('[aria-current]')
-    if (!element || !active) return
-    element.scrollTo({
-      left: active.offsetLeft - (element.clientWidth - active.clientWidth) / 2,
-      top: active.offsetTop - (element.clientHeight - active.clientHeight) / 2,
-      behavior: 'smooth',
-    })
+    const showActive = () => {
+      const element = list.current
+      const active = element?.querySelector<HTMLElement>('[aria-current]')
+      if (!element || !active) return
+      element.scrollTo({
+        left: active.offsetLeft - (element.clientWidth - active.clientWidth) / 2,
+        top: active.offsetTop - (element.clientHeight - active.clientHeight) / 2,
+        behavior: 'smooth',
+      })
+    }
+    showActive()
+    // Memutar layar HP mengubah arah daftar.
+    window.addEventListener('resize', showActive)
+    return () => window.removeEventListener('resize', showActive)
   }, [activeNode])
 
   // Saat modal terbuka, ESC ditangani oleh <dialog> di ProjectModal.
@@ -65,7 +71,7 @@ export function GameHud() {
 
       <nav
         aria-label={UI.selectTarget[language]}
-        className="pointer-events-auto order-first w-full rounded-lg border border-cyan-400/20 bg-slate-950/70 p-1.5 backdrop-blur-md wide:w-auto wide:self-center full:order-none full:w-60 full:self-auto full:p-3"
+        className="pointer-events-auto order-first w-[calc(100%-5.5rem)] rounded-lg border border-cyan-400/20 bg-slate-950/70 p-1.5 backdrop-blur-md wide:w-auto wide:self-center full:order-none full:w-60 full:self-auto full:p-3"
       >
         <div className="mb-2 hidden items-baseline justify-between px-2 font-mono text-xs text-slate-400 full:flex">
           <span>{UI.selectTarget[language]}</span>

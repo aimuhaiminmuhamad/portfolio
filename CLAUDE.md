@@ -53,6 +53,8 @@ WebsitePorto/
 │   ├── draco/                    # Dekoder Draco lokal untuk useGLTF
 │   └── models/
 │       └── dev_desk.glb          # File 3D meja dari Blender (compressed Draco)
+├── netlify/edge-functions/
+│   └── country.ts                # Negara pengunjung -> <html data-country> untuk bahasa awal
 ├── scripts/
 │   └── build_dev_desk.py         # Generator dev_desk.glb
 ├── src/

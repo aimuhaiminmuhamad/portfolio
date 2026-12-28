@@ -9,7 +9,7 @@ export function LanguageSwitcher() {
   return (
     <div
       dir="ltr"
-      className="fixed top-20 right-3 z-20 flex h-9 items-center gap-2 rounded border border-cyan-400/40 bg-slate-950/70 px-3 text-sm text-cyan-200 backdrop-blur-md transition-colors focus-within:outline-2 focus-within:outline-cyan-300 hover:border-cyan-300 hover:bg-cyan-950/80 wide:top-3 wide:right-[21.5rem] full:right-8"
+      className="fixed top-3 right-3 z-20 flex h-13.5 w-20 items-center justify-center gap-2 rounded-lg border border-cyan-400/40 bg-slate-950/70 text-sm text-cyan-200 backdrop-blur-md transition-colors focus-within:outline-2 focus-within:outline-cyan-300 hover:border-cyan-300 hover:bg-cyan-950/80 wide:h-9 full:right-8"
     >
       <Globe aria-hidden className="size-4" />
       <span aria-hidden>{LANGUAGES[language].short}</span>

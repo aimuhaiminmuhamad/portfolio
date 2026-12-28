@@ -1,0 +1,36 @@
+import type { Localized } from './languages'
+
+/** Teks antarmuka. Teks isi portofolio berada di src/data/. */
+export const UI = {
+  language: { en: 'Language', id: 'Bahasa', zh: '语言', ar: 'اللغة' },
+  bio: {
+    en: 'Head of IT and Unity Certified VR Developer. Scroll to explore, or pick a device.',
+    id: 'Head of IT dan Unity Certified VR Developer. Scroll untuk menjelajah, atau pilih perangkat.',
+    zh: 'IT 主管，Unity 认证 VR 开发者。滚动浏览，或选择一个设备。',
+    ar: 'رئيس قسم تقنية المعلومات ومطوّر واقع افتراضي معتمد من Unity. مرّر للاستكشاف أو اختر جهازًا.',
+  },
+  back: { en: 'Back to desk', id: 'Kembali ke meja', zh: '返回工作台', ar: 'العودة إلى المكتب' },
+  selectTarget: { en: 'Select target', id: 'Pilih tujuan', zh: '选择目标', ar: 'اختر الوجهة' },
+  projectUnlocked: { en: 'Project unlocked', id: 'Proyek terbuka', zh: '项目已解锁', ar: 'تم فتح المشروع' },
+  achievementsUnlocked: { en: 'Achievements unlocked', id: 'Pencapaian terbuka', zh: '成就已解锁', ar: 'تم فتح الإنجازات' },
+  journeyLog: { en: 'Journey log', id: 'Catatan perjalanan', zh: '历程记录', ar: 'سجل المسيرة' },
+  missionDetail: { en: 'Mission detail', id: 'Detail misi', zh: '任务详情', ar: 'تفاصيل المهمة' },
+  achievement: { en: 'Achievement', id: 'Pencapaian', zh: '成就', ar: 'إنجاز' },
+  watchVideo: { en: 'Watch video', id: 'Lihat video', zh: '观看视频', ar: 'شاهد الفيديو' },
+  viewCertificate: { en: 'View certificate', id: 'Lihat sertifikat', zh: '查看证书', ar: 'عرض الشهادة' },
+  close: { en: 'Close', id: 'Tutup', zh: '关闭', ar: 'إغلاق' },
+  videoUnavailable: { en: 'Demo video is not available yet.', id: 'Video demo belum tersedia.', zh: '演示视频暂未提供。', ar: 'فيديو العرض غير متوفر بعد.' },
+  imageUnavailable: { en: 'Certificate image is not available yet.', id: 'Gambar sertifikat belum tersedia.', zh: '证书图片暂未提供。', ar: 'صورة الشهادة غير متوفرة بعد.' },
+  openFullImage: { en: 'Open full-size image', id: 'Buka gambar ukuran penuh', zh: '打开原图', ar: 'فتح الصورة بالحجم الكامل' },
+  openInDrive: { en: 'Open in Google Drive', id: 'Buka di Google Drive', zh: '在 Google Drive 中打开', ar: 'فتح في Google Drive' },
+  verifyCredential: { en: 'Verify credential', id: 'Verifikasi kredensial', zh: '验证证书', ar: 'التحقق من الشهادة' },
+  verifyAward: { en: 'Verify award', id: 'Verifikasi penghargaan', zh: '验证奖项', ar: 'التحقق من الجائزة' },
+  readPublication: { en: 'Read publication', id: 'Baca publikasi', zh: '阅读论文', ar: 'قراءة البحث' },
+  openLink: { en: 'Open link', id: 'Buka tautan', zh: '打开链接', ar: 'فتح الرابط' },
+  present: { en: 'Present', id: 'Sekarang', zh: '至今', ar: 'الآن' },
+  work: { en: 'Work experience', id: 'Pengalaman kerja', zh: '工作经历', ar: 'الخبرة العملية' },
+  education: { en: 'Education', id: 'Pendidikan', zh: '教育背景', ar: 'التعليم' },
+  publication: { en: 'Journal publication', id: 'Publikasi jurnal', zh: '期刊论文', ar: 'بحث منشور' },
+  certificate: { en: 'Certification', id: 'Sertifikasi', zh: '专业认证', ar: 'شهادة مهنية' },
+  award: { en: 'Award', id: 'Penghargaan', zh: '获奖', ar: 'جائزة' },
+} satisfies Record<string, Localized>

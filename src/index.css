@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+/*
+ * Tiga tata letak HUD (ukurannya juga dipakai utils/safeArea.ts):
+ * default = portrait, wide = landscape kecil, full = desktop.
+ */
+@custom-variant wide (@media (min-width: 640px) and (orientation: landscape));
+@custom-variant full (@media (min-width: 1280px) and (min-height: 700px) and (orientation: landscape));
+
+html {
+  color-scheme: dark;
+}
+
+@theme {
+  --animate-rise: rise 350ms ease-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+}
+
+body {
+  background: #05070d;
+  color: #e2e8f0;
+}
+
+/* Scroll keyboard di balik modal akan memindahkan kamera, jadi halaman dikunci. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Font monospace tidak punya huruf Arab dan Mandarin yang layak; pakai font sistem. */
+:is(:lang(ar), :lang(zh)) .font-mono {
+  font-family: system-ui, sans-serif;
+}

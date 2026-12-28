@@ -25,3 +25,6 @@ dist-ssr
 
 # Screenshot referensi, bukan bagian website
 ss_*
+
+# Gambar asli sertifikat; website memakai versi .webp
+public/certificates/*.png

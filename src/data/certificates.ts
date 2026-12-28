@@ -26,7 +26,7 @@ export const CERTIFICATES: Certificate[] = [
       zh: '有效期：2024年11月 - 2027年11月',
       ar: 'صالحة من نوفمبر 2024 إلى نوفمبر 2027',
     },
-    image: '/certificates/unity-vr-developer.jpg',
+    image: '/certificates/unity-vr-developer.webp',
     verificationUrl:
       'https://www.credly.com/badges/da0e46a8-c0e4-41ac-8163-25659aadc3e3/linked_in_profile',
   },
@@ -41,7 +41,7 @@ export const CERTIFICATES: Certificate[] = [
       zh: '获奖作品为 Augmented Reality & Co. 的 Dutch Lady Flying Farm 应用（Android 和 iOS），主要负责编程。',
       ar: 'عن تطبيق Dutch Lady Flying Farm (Android وiOS) في Augmented Reality & Co.، وكانت المساهمة الرئيسية في البرمجة.',
     },
-    image: '/certificates/auggie-award-2016.jpg',
+    image: '/certificates/auggie-award-2016.webp',
   },
   {
     id: 'smarties-apac-2015',
@@ -54,14 +54,23 @@ export const CERTIFICATES: Certificate[] = [
       zh: '金奖：Cross Media / Cross Mobile Integration。银奖：Most Engaging Mobile Creative。获奖作品为 Augmented Reality & Co. 的 Dutch Lady 应用。',
       ar: 'ذهبية: Cross Media / Cross Mobile Integration. فضية: Most Engaging Mobile Creative. عن تطبيق Dutch Lady في Augmented Reality & Co.',
     },
-    image: '/certificates/smarties-apac-2015.jpg',
+    image: '/certificates/smarties-apac-2015.webp',
   },
   {
     id: 'yolo-custom-object-detection',
     title: 'Computer Vision: YOLO Custom Object Detection with Colab GPU',
     issuer: 'Udemy',
     year: 2021,
-    image: '/certificates/yolo-custom-object-detection.jpg',
+    image: '/certificates/yolo-custom-object-detection.webp',
+    verificationUrl: 'https://ude.my/UC-dd2da912-5d08-4c3b-af83-5d646ab4fcad',
+  },
+  {
+    id: 'yolo-v3-custom-data',
+    title: 'Training YOLO v3 for Objects Detection with Custom Data',
+    issuer: 'Udemy',
+    year: 2020,
+    image: '/certificates/yolo-v3-custom-data.webp',
+    verificationUrl: 'https://ude.my/UC-4439ae21-23e8-40c1-b59d-65f4d8e471a5',
   },
   {
     id: 'unitedbyhcl-hackathon',
@@ -74,7 +83,7 @@ export const CERTIFICATES: Certificate[] = [
       zh: '优秀证书',
       ar: 'شهادة تميّز',
     },
-    image: '/certificates/unitedbyhcl-hackathon.jpg',
+    image: '/certificates/unitedbyhcl-hackathon.webp',
   },
   {
     id: 'lsp-junior-programmer',

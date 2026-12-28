@@ -13,7 +13,7 @@ import { TimelineDetail } from './TimelineDetail'
 
 interface CardProps {
   title: string
-  year: number
+  year?: number
   action: string
   thumbnail?: ReactNode
   onClick: () => void

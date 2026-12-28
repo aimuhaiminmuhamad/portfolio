@@ -170,6 +170,7 @@ export const CAREER: CareerChapter[] = [
         url: 'https://ejournal.uin-suska.ac.id/index.php/IJAIDM/article/view/14235',
       },
       fromCertificate('yolo-custom-object-detection', 'certificate', '2021-06'),
+      fromCertificate('yolo-v3-custom-data', 'certificate', '2020-09'),
     ],
   },
   {

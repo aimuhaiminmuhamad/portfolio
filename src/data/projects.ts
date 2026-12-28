@@ -5,7 +5,8 @@ export interface Project {
   id: string;
   title: string;
   description: Localized;
-  year: number;
+  /** Kosongkan jika tahunnya belum pasti. */
+  year?: number;
   techStack: string[];
   /** Link share Google Drive (".../view?usp=sharing"); modal mengubahnya ke "/preview". */
   googleDriveUrl: string;
@@ -13,50 +14,107 @@ export interface Project {
   thumbnail?: string;
 }
 
-// DATA DUMMY: ganti isi proyek dan setiap REPLACE_WITH_FILE_ID sebelum website dipublikasikan.
+// Kinect sudah berisi proyek asli. Node lain masih DATA DUMMY: ganti isi proyek dan setiap REPLACE_WITH_FILE_ID sebelum website dipublikasikan.
 const PLACEHOLDER_DRIVE_URL =
   'https://drive.google.com/file/d/REPLACE_WITH_FILE_ID/view?usp=sharing';
 
 export const PROJECTS: Record<DeviceId, Project[]> = {
   kinect: [
     {
-      id: 'kinect-motion-wall',
-      title: 'Interactive Motion Wall',
+      id: 'kinect-swatch-irony-xlite',
+      title: 'Swatch Irony XLite',
       description: {
-        en: 'An interactive projection wall that turns visitors\' movements into real-time particles and visuals.',
-        id: 'Dinding proyeksi interaktif yang mengubah gerakan pengunjung menjadi partikel dan visual real-time.',
-        zh: '互动投影墙，将参观者的动作实时转化为粒子与视觉效果。',
-        ar: 'جدار عرض تفاعلي يحوّل حركة الزوار إلى جسيمات ومؤثرات بصرية فورية.',
+        en: 'A PC game with skeletal tracking that takes the player\'s photo and sends it by email.',
+        id: 'Game PC dengan skeletal tracking yang memotret pemain dan mengirim fotonya lewat email.',
+        zh: '采用骨骼追踪的 PC 游戏，可为玩家拍照并通过电子邮件发送。',
+        ar: 'لعبة حاسوب بتتبّع الهيكل العظمي تلتقط صورة اللاعب وترسلها بالبريد الإلكتروني.',
       },
-      year: 2024,
-      techStack: ['Kinect v2', 'Unity', 'C#', 'VFX Graph'],
-      googleDriveUrl: PLACEHOLDER_DRIVE_URL,
+      techStack: ['Kinect v1', 'Webcam', 'Skeletal Tracking', 'PC'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1sUGsZsH8KCqnrJYbyJ9XkZRkFvvnLKS1/view',
     },
     {
-      id: 'kinect-body-tracking-dance',
-      title: 'Body-Tracking Dance',
+      id: 'kinect-foodpanda-pose-match',
+      title: 'FoodPanda Pose Match',
       description: {
-        en: 'A dance game that matches the player\'s poses to the choreography through skeletal tracking.',
-        id: 'Game tari yang mencocokkan pose pemain dengan koreografi melalui skeletal tracking.',
-        zh: '舞蹈游戏，通过骨骼追踪将玩家姿势与编舞进行匹配。',
-        ar: 'لعبة رقص تطابق وضعيات اللاعب مع الرقصة عبر تتبّع الهيكل العظمي.',
+        en: 'A pose-matching PC game with skeletal tracking and a Firebase leaderboard.',
+        id: 'Game PC mencocokkan pose dengan skeletal tracking dan leaderboard Firebase.',
+        zh: '姿势匹配 PC 游戏，采用骨骼追踪，并配有 Firebase 排行榜。',
+        ar: 'لعبة حاسوب لمطابقة الوضعيات بتتبّع الهيكل العظمي مع لوحة صدارة على Firebase.',
       },
-      year: 2023,
-      techStack: ['Azure Kinect', 'Unity', 'Body Tracking SDK'],
-      googleDriveUrl: PLACEHOLDER_DRIVE_URL,
+      techStack: ['Kinect v2', 'Skeletal Tracking', 'Firebase', 'PC'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1S0GnW0ZBVF2yQvU2l8HKjnn9A9FGCp0F/view',
     },
     {
-      id: 'kinect-touchless-exhibition',
-      title: 'Touchless Exhibition',
+      id: 'kinect-army-55-try-on',
+      title: 'Army 55 Virtual Try-On',
       description: {
-        en: 'Touch-free navigation of exhibition content using hand and body gestures.',
-        id: 'Navigasi konten pameran tanpa sentuhan menggunakan gestur tangan dan tubuh.',
-        zh: '使用手势和身体动作，无接触浏览展览内容。',
-        ar: 'تصفّح محتوى المعارض دون لمس باستخدام إيماءات اليد والجسم.',
+        en: 'A virtual try-on photo booth with skeletal tracking that uploads photos to Firebase Storage.',
+        id: 'Photo booth virtual try-on dengan skeletal tracking yang mengunggah foto ke Firebase Storage.',
+        zh: '采用骨骼追踪的虚拟试穿拍照亭，照片会上传到 Firebase Storage。',
+        ar: 'كشك تصوير للتجربة الافتراضية بتتبّع الهيكل العظمي يرفع الصور إلى Firebase Storage.',
       },
-      year: 2022,
-      techStack: ['Kinect v2', 'TouchDesigner', 'Python'],
-      googleDriveUrl: PLACEHOLDER_DRIVE_URL,
+      techStack: ['Kinect v2', 'Skeletal Tracking', 'Firebase Storage', 'PC'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1Y3a4_OcK6yIqugtVeJsnQ5qPF9QLPgns/view',
+    },
+    {
+      id: 'kinect-ageman-nusantara',
+      title: 'Ageman Nusantara',
+      description: {
+        en: 'A photo booth for virtually wearing traditional Indonesian dress and headpieces, with photos uploaded to Firebase Storage.',
+        id: 'Photo booth untuk mengenakan busana dan hiasan kepala tradisional Indonesia secara virtual, dengan foto diunggah ke Firebase Storage.',
+        zh: '可虚拟穿戴印度尼西亚传统服饰与头饰的拍照亭，照片会上传到 Firebase Storage。',
+        ar: 'كشك تصوير لارتداء الأزياء وأغطية الرأس الإندونيسية التقليدية افتراضيًا، مع رفع الصور إلى Firebase Storage.',
+      },
+      techStack: ['Webcam', 'Skeletal Tracking', 'Firebase Storage', 'PC'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1e4ZwmVOZf6M18o2GJ_KVanJqsP_AjKUD/view',
+    },
+    {
+      id: 'kinect-pose-estimator',
+      title: 'Kinect Pose Estimator',
+      description: {
+        en: 'A demo that estimates body poses with Kinect v2.',
+        id: 'Demo estimasi pose tubuh dengan Kinect v2.',
+        zh: '使用 Kinect v2 估计人体姿势的演示。',
+        ar: 'عرض تجريبي لتقدير وضعيات الجسم باستخدام Kinect v2.',
+      },
+      techStack: ['Kinect v2', 'Pose Estimation'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1EDcabnTFiHlZjpFQmrSg4HJsUu-Fry9q/view',
+    },
+    {
+      id: 'kinect-silhouette',
+      title: 'Kinect Silhouette',
+      description: {
+        en: 'A demo that shows body silhouettes by removing the background.',
+        id: 'Demo yang menampilkan siluet tubuh dengan menghapus latar belakang.',
+        zh: '通过去除背景来显示人体剪影的演示。',
+        ar: 'عرض تجريبي يُظهر ظلال الجسم عبر إزالة الخلفية.',
+      },
+      techStack: ['Kinect v2', 'Background Removal'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1RCIq1t7ohi5pGz5otJIY_AxQYaIcTtGP/view',
+    },
+    {
+      id: 'kinect-crazy-fish',
+      title: 'Crazy Fish',
+      description: {
+        en: 'A Kinect game controlled with gesture recognition.',
+        id: 'Game Kinect yang dikendalikan dengan pengenalan gestur.',
+        zh: '通过手势识别控制的 Kinect 游戏。',
+        ar: 'لعبة Kinect يتم التحكم بها بالتعرّف على الإيماءات.',
+      },
+      techStack: ['Kinect v2', 'Gesture Recognition'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1hesdVA-dM_XkMXXcEUolsd2vBHHatX_G/view',
+    },
+    {
+      id: 'kinect-fruit-ninja-whack-a-mole',
+      title: 'Fruit Ninja & Whack-a-Mole',
+      description: {
+        en: 'Fruit Ninja and Whack-a-Mole style games played with hand tracking.',
+        id: 'Game bergaya Fruit Ninja dan Whack-a-Mole yang dimainkan dengan hand tracking.',
+        zh: '通过手部追踪游玩的水果忍者与打地鼠风格游戏。',
+        ar: 'ألعاب بأسلوب Fruit Ninja وWhack-a-Mole تُلعب بتتبّع اليد.',
+      },
+      techStack: ['Kinect v2', 'Hand Tracking'],
+      googleDriveUrl: 'https://drive.google.com/file/d/1ja7tbVade9KebkgDVh3UVcK3bIwDKWfZ/view',
     },
   ],
   leap_motion: [

@@ -92,7 +92,7 @@ function ProjectDetail({ project }: { project: Project }) {
       <p className="max-w-prose text-slate-200">{project.description[language]}</p>
       <p className="font-mono text-xs text-slate-400">
         <bdi>
-          {project.year} / {project.techStack.join(' / ')}
+          {[project.year, ...project.techStack].filter(Boolean).join(' / ')}
         </bdi>
       </p>
       {previewUrl && (

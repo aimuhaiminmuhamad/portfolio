@@ -77,6 +77,7 @@ WebsitePorto/
 │   │   │   ├── AnimatedScreens.tsx # Isi monitor & smartphone (CanvasTexture)
 │   │   │   ├── CameraRig.tsx     # Logika GSAP Click-to-Zoom + Scroll Spline
 │   │   │   ├── DeskScene.tsx     # Memuat dev_desk.glb + cincin pemindai & gambar sertifikat
+│   │   │   ├── ObjectLabel.tsx   # Nama perangkat di atas objek (DOM, bukan Html drei)
 │   │   │   └── InteractiveObject.tsx # Hover rim glow, label, & click-to-zoom
 │   │   └── hud/
 │   │       ├── GameHud.tsx       # Menu navigasi ala Game (Select Target / Node)

@@ -1,4 +1,4 @@
-/** ID file Drive minimal 25 karakter; placeholder REPLACE_WITH_FILE_ID tidak lolos. */
+/** ID file Drive minimal 25 karakter. */
 const DRIVE_ID = /^[\w-]{25,}$/
 const YOUTUBE_ID = /^[\w-]{11}$/
 

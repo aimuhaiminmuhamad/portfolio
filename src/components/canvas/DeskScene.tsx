@@ -36,12 +36,12 @@ const DEVICES: DeviceConfig[] = [
   { node: 'kinect', mesh: 'mesh_kinect', labelPosition: [0, 1.78, -0.6] },
   { node: 'leap_motion', mesh: 'mesh_leap_motion', labelPosition: [-0.5, 0.89, 0.2] },
   { node: 'arduino', mesh: 'mesh_arduino', labelPosition: [-1.05, 0.94, 0] },
-  { node: 'interactive_table', mesh: 'mesh_interactive_table', labelPosition: [1.75, 1, 1.7] },
-  { node: 'desktop', mesh: 'mesh_monitor', labelPosition: [0, 1.45, -0.55] },
+  { node: 'interactive_table', mesh: 'mesh_interactive_table', labelPosition: [1.75, 1.05, 1.2] },
+  { node: 'desktop', mesh: 'mesh_monitor', labelPosition: [0.38, 1.6, -0.55] },
   { node: 'mobile', mesh: 'mesh_mobile', labelPosition: [0.95, 1.18, -0.1] },
-  { node: 'vr', mesh: 'mesh_vr', labelPosition: [1.45, 1.14, 0] },
+  { node: 'vr', mesh: 'mesh_vr', labelPosition: [1.45, 1.17, 0] },
   { node: 'hololens', mesh: 'mesh_hololens', labelPosition: [2.05, 1.14, 0] },
-  { node: 'interactive_wall', mesh: 'mesh_interactive_wall', labelPosition: [4.7, 1.9, -1.05] },
+  { node: 'interactive_wall', mesh: 'mesh_interactive_wall', labelPosition: [5.3, 2.42, -1.05] },
   { node: 'certificates', mesh: 'mesh_certificates', labelPosition: [-1.6, 2.13, -1.13] },
 ]
 

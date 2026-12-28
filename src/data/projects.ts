@@ -14,10 +14,6 @@ export interface Project {
   thumbnail?: string;
 }
 
-// Hanya proyek Arduino yang masih DATA DUMMY: ganti isi dan REPLACE_WITH_FILE_ID-nya.
-const PLACEHOLDER_DRIVE_URL =
-  'https://drive.google.com/file/d/REPLACE_WITH_FILE_ID/view?usp=sharing';
-
 export const PROJECTS: Record<DeviceId, Project[]> = {
   kinect: [
     {
@@ -157,43 +153,30 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
   ],
   arduino: [
     {
-      id: 'arduino-kinetic-sculpture',
-      title: 'Kinetic Sculpture',
+      id: 'arduino-allianz-slingshot',
+      title: 'Allianz Slingshot Game',
       description: {
-        en: 'A kinetic sculpture whose array of servo motors moves in response to visitors\' presence.',
-        id: 'Patung kinetik dengan rangkaian motor servo yang bergerak mengikuti kehadiran pengunjung.',
-        zh: '动态雕塑，由多个舵机驱动，随参观者的到来而运动。',
-        ar: 'منحوتة حركية بمجموعة محركات سيرفو تتحرك استجابةً لوجود الزوار.',
+        en: 'A multiplayer PC game for Allianz Asia Summit 2025 in Kuala Lumpur, played with a physical slingshot and hand-tracking sensors. I was the lead developer.',
+        id: 'Game PC multiplayer untuk Allianz Asia Summit 2025 di Kuala Lumpur, dimainkan dengan ketapel fisik dan sensor pelacak tangan. Saya berperan sebagai lead developer.',
+        zh: '为吉隆坡 Allianz Asia Summit 2025 打造的多人 PC 游戏，使用实体弹弓和手部追踪传感器进行游戏。我担任开发负责人。',
+        ar: 'لعبة حاسوب جماعية لقمة Allianz Asia Summit 2025 في كوالالمبور، تُلعب بمقلاع حقيقي ومستشعرات تتبع اليد. توليت قيادة التطوير.',
       },
-      year: 2024,
-      techStack: ['Arduino Mega', 'C++', 'Servo', 'Ultrasonic Sensor'],
-      videoUrl: PLACEHOLDER_DRIVE_URL,
+      year: 2025,
+      techStack: ['Arduino', 'PC', 'Hand Tracking'],
+      videoUrl: 'https://www.youtube.com/watch?v=dCJoCOworFs',
     },
     {
-      id: 'arduino-sensor-room',
-      title: 'Sensor Environment Room',
+      id: 'arduino-allianz-dragon-boat',
+      title: 'Allianz Dragon Boat Game',
       description: {
-        en: 'An immersive room that changes sound and light based on temperature, distance, and movement.',
-        id: 'Ruang imersif yang mengubah suara dan cahaya berdasarkan suhu, jarak, dan gerakan.',
-        zh: '沉浸式房间，根据温度、距离和动作改变声音与灯光。',
-        ar: 'غرفة غامرة تغيّر الصوت والإضاءة وفق الحرارة والمسافة والحركة.',
+        en: 'A PC game for Allianz Asia Pacific Summit 2023 in Bangkok. Sensors read the paddling of three players, and the boat speeds up as they synchronise. I was the lead developer.',
+        id: 'Game PC untuk Allianz Asia Pacific Summit 2023 di Bangkok. Sensor membaca kayuhan tiga pemain, dan perahu melaju lebih cepat saat mereka kompak. Saya berperan sebagai lead developer.',
+        zh: '为曼谷 Allianz Asia Pacific Summit 2023 打造的 PC 游戏。传感器读取三名玩家的划桨动作，动作越同步，龙舟越快。我担任开发负责人。',
+        ar: 'لعبة حاسوب لقمة Allianz Asia Pacific Summit 2023 في بانكوك. تقرأ المستشعرات تجديف ثلاثة لاعبين، ويزداد القارب سرعة كلما تزامنوا. توليت قيادة التطوير.',
       },
       year: 2023,
-      techStack: ['Arduino Uno', 'C++', 'PIR', 'DHT22'],
-      videoUrl: PLACEHOLDER_DRIVE_URL,
-    },
-    {
-      id: 'arduino-iot-light',
-      title: 'IoT Light Installation',
-      description: {
-        en: 'An internet-connected LED light installation that visitors control from their smartphones.',
-        id: 'Instalasi lampu LED terhubung internet yang dapat dikontrol pengunjung dari smartphone.',
-        zh: '联网 LED 灯光装置，参观者可用智能手机控制。',
-        ar: 'عمل فني بإضاءة LED متصلة بالإنترنت يتحكم بها الزوار من هواتفهم الذكية.',
-      },
-      year: 2022,
-      techStack: ['ESP32', 'MQTT', 'WS2812B', 'Node.js'],
-      videoUrl: PLACEHOLDER_DRIVE_URL,
+      techStack: ['Arduino', 'PC', 'Photoelectric Sensor'],
+      videoUrl: 'https://www.youtube.com/watch?v=HlGE9VLZxR8',
     },
   ],
   interactive_table: [
@@ -587,6 +570,19 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
     },
   ],
   vr: [
+    {
+      id: 'vr-flight-simulator',
+      title: 'VR Flight Simulator',
+      description: {
+        en: 'A VR cockpit simulation with step-by-step guidance that highlights each control and explains what it does.',
+        id: 'Simulasi kokpit VR dengan panduan langkah demi langkah yang menyorot setiap kontrol dan menjelaskan fungsinya.',
+        zh: 'VR 驾驶舱模拟，通过分步引导高亮每个控件并说明其作用。',
+        ar: 'محاكاة قمرة قيادة بالواقع الافتراضي مع إرشادات خطوة بخطوة تُبرز كل أداة تحكم وتشرح وظيفتها.',
+      },
+      year: 2026,
+      techStack: ['Meta Quest 3', 'VR Simulation'],
+      videoUrl: 'https://www.youtube.com/watch?v=9GiTocdbnKc',
+    },
     {
       id: 'vr-jetsurf',
       title: 'VR Jetsurf',

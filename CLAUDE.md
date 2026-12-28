@@ -81,11 +81,11 @@ WebsitePorto/
 │   │   └── hud/
 │   │       ├── GameHud.tsx       # Menu navigasi ala Game (Select Target / Node)
 │   │       ├── TimelineDetail.tsx # Isi panel timeline: navigasi tahun & detail
-│   │       ├── ProjectThumbnail.tsx # Gambar kustom > thumbnail Drive > ikon perangkat
+│   │       ├── ProjectThumbnail.tsx # Gambar kustom > thumbnail Drive/YouTube > ikon perangkat
 │   │       ├── PortfolioPanel.tsx# Card "Project Unlocked / Quest Log" saat zoom
 │   │       └── ProjectModal.tsx  # Detail case study / video demo
 │   ├── utils/
-│   │   ├── googleDrive.ts        # Link share Drive -> URL /preview
+│   │   ├── video.ts              # Link Drive/YouTube -> URL iframe & thumbnail
 │   │   └── safeArea.ts           # Area bebas HUD untuk bingkai kamera (samakan dengan varian wide/full di index.css)
 │   ├── App.tsx
 │   └── main.tsx

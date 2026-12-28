@@ -5,7 +5,7 @@ import type { Project } from '../../data/projects'
 import { UI } from '../../i18n/ui'
 import { useLanguage } from '../../store/useLanguageStore'
 import { useSceneStore } from '../../store/useSceneStore'
-import { toDrivePreviewUrl } from '../../utils/googleDrive'
+import { parseVideo } from '../../utils/video'
 
 const LINK_CLASS =
   'inline-flex items-center gap-2 rounded border border-cyan-400/50 bg-cyan-400/10 px-4 py-2 text-sm text-cyan-100 transition-colors hover:bg-cyan-400/25 focus-visible:outline-2 focus-visible:outline-cyan-300'
@@ -76,12 +76,12 @@ function MediaFallback({ children }: { children: ReactNode }) {
 
 function ProjectDetail({ project }: { project: Project }) {
   const language = useLanguage()
-  const previewUrl = toDrivePreviewUrl(project.googleDriveUrl)
+  const video = parseVideo(project.videoUrl)
   return (
     <>
-      {previewUrl ? (
+      {video ? (
         <iframe
-          src={previewUrl}
+          src={video.embedUrl}
           title={project.title}
           allow="autoplay; fullscreen"
           className="aspect-video w-full rounded bg-black"
@@ -95,9 +95,9 @@ function ProjectDetail({ project }: { project: Project }) {
           {[project.year, ...project.techStack].filter(Boolean).join(' / ')}
         </bdi>
       </p>
-      {previewUrl && (
-        <a href={project.googleDriveUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
-          {UI.openInDrive[language]}
+      {video && (
+        <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+          {(video.provider === 'youtube' ? UI.openInYouTube : UI.openInDrive)[language]}
           <ExternalLink aria-hidden className="size-4" />
         </a>
       )}

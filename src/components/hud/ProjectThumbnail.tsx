@@ -2,13 +2,13 @@ import { Play } from 'lucide-react'
 import { useState } from 'react'
 import type { Project } from '../../data/projects'
 import type { DeviceId } from '../../data/waypoints'
-import { toDriveThumbnailUrl } from '../../utils/googleDrive'
+import { parseVideo } from '../../utils/video'
 import { NODE_ICONS } from './nodeIcons'
 
-/** Gambar kustom, lalu thumbnail video dari Drive, lalu ikon perangkat jika keduanya tidak ada. */
+/** Gambar kustom, lalu thumbnail video dari Drive/YouTube, lalu ikon perangkat jika keduanya tidak ada. */
 export function ProjectThumbnail({ project, node }: { project: Project; node: DeviceId }) {
   const [failed, setFailed] = useState(false)
-  const source = project.thumbnail ?? toDriveThumbnailUrl(project.googleDriveUrl)
+  const source = project.thumbnail ?? parseVideo(project.videoUrl)?.thumbnailUrl
   const Icon = NODE_ICONS[node]
 
   return (

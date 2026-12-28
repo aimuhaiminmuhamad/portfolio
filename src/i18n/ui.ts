@@ -23,6 +23,7 @@ export const UI = {
   imageUnavailable: { en: 'Certificate image is not available yet.', id: 'Gambar sertifikat belum tersedia.', zh: '证书图片暂未提供。', ar: 'صورة الشهادة غير متوفرة بعد.' },
   openFullImage: { en: 'Open full-size image', id: 'Buka gambar ukuran penuh', zh: '打开原图', ar: 'فتح الصورة بالحجم الكامل' },
   openInDrive: { en: 'Open in Google Drive', id: 'Buka di Google Drive', zh: '在 Google Drive 中打开', ar: 'فتح في Google Drive' },
+  openInYouTube: { en: 'Open on YouTube', id: 'Buka di YouTube', zh: '在 YouTube 上打开', ar: 'فتح على YouTube' },
   verifyCredential: { en: 'Verify credential', id: 'Verifikasi kredensial', zh: '验证证书', ar: 'التحقق من الشهادة' },
   verifyAward: { en: 'Verify award', id: 'Verifikasi penghargaan', zh: '验证奖项', ar: 'التحقق من الجائزة' },
   readPublication: { en: 'Read publication', id: 'Baca publikasi', zh: '阅读论文', ar: 'قراءة البحث' },

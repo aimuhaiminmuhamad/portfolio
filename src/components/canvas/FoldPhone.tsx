@@ -24,6 +24,8 @@ const SCREEN_GAP = 0.0012
 /** Sisa tekukan saat terbuka, agar lipatannya tetap terbaca. */
 const OPEN_ANGLE = 0.22
 const FOLD_SPEED = 4.5
+/** Bayangan digambar ulang setiap sekian frame; tiap kali menggambar seluruh scene. */
+const SHADOW_INTERVAL = 8
 
 /** Setengah layar dalam; uv-nya mengambil sisi kiri atau kanan dari satu tekstur. */
 function createHalfScreen(side: 0 | 1) {
@@ -36,7 +38,7 @@ function createHalfScreen(side: 0 | 1) {
 interface FoldPhoneProps {
   base: Object3D
   cover: Object3D
-  /** Dipanggil tiap frame selama lipatan bergerak. */
+  /** Dipanggil beberapa kali selama lipatan bergerak dan sekali saat selesai. */
   onMove: () => void
 }
 
@@ -45,6 +47,7 @@ export function FoldPhone({ base, cover, onMove }: FoldPhoneProps) {
   const body = useRef<Group>(null)
   const hinge = useRef<Group>(null)
   const openness = useRef(0)
+  const frame = useRef(0)
   const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
 
   const outer = useScreenTexture(COVER_SIZE, 15, drawCover)
@@ -73,7 +76,8 @@ export function FoldPhone({ base, cover, onMove }: FoldPhoneProps) {
     // Terlipat, ponsel hanya mengisi sisi kanan engsel; geser agar selalu di tengah dudukan.
     body.current.position.x = (-HALF_WIDTH / 2) * (1 - open)
     body.current.rotation.y = (-OPEN_ANGLE / 2) * open
-    onMove()
+    frame.current++
+    if (open === goal || frame.current % SHADOW_INTERVAL === 0) onMove()
   })
 
   return (

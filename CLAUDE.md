@@ -67,6 +67,7 @@ WebsitePorto/
 │   │   ├── waypoints.ts          # Koordinat kamera & FOV (hero, kinect, vr, dll)
 │   │   ├── projects.ts           # Data portofolio untuk tiap perangkat
 │   │   ├── certificates.ts       # Data sertifikasi & penghargaan
+│   │   ├── lighting.ts           # Matahari, jendela, dan volume cahaya pantul (GI)
 │   │   ├── timeline.ts           # CAREER: pekerjaan (jalur atas) + pencapaian di periodenya (jalur bawah)
 │   │   └── nodes.ts              # Label & urutan menu fast-travel
 │   ├── i18n/                     # Bahasa en/id/zh/ar: daftar bahasa, teks UI, format tanggal
@@ -78,6 +79,10 @@ WebsitePorto/
 │   │   ├── canvas/
 │   │   │   ├── Experience.tsx    # Canvas utama, Lighting, Post-processing
 │   │   │   ├── Effects.tsx       # Post-processing & Depth of Field saat zoom
+│   │   │   ├── SunShafts.tsx     # Berkas cahaya matahari (post-processing)
+│   │   │   ├── AirParticles.tsx  # Debu & uap kopi
+│   │   │   ├── GlobalIllumination.tsx # Memuat gi_probes.bin; hitung ulang lewat /?bakegi
+│   │   │   ├── surfaceMaterials.ts # Tekstur PBR prosedural untuk material model
 │   │   │   ├── CareerTimeline.tsx # Rel waktu setelah Certificates (scrollOffset > 1.1)
 │   │   │   ├── ContactBeacon.tsx # Amplop neon di ujung timeline (node contact)
 │   │   │   ├── Avatar.tsx        # Avatar mengetik (sendi terpisah dari GLB)

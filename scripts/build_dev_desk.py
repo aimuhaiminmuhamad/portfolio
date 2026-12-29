@@ -44,23 +44,25 @@ def material(name, color, metal=0.2, rough=0.5, glow=None, strength=0.0, alpha=1
 
 # Emission > 1 berpendar (ambang Bloom di Experience.tsx = 1); di bawahnya tetap tajam.
 M = {
-    "wall": material("wall", "#1c2438", 0.2, 0.8),
-    "panel": material("panel", "#232d45", 0.35, 0.6),
-    "floor": material("floor", "#141a28", 0.3, 0.55),
-    "desk": material("desk", "#343b4d", 0.35, 0.45),
-    "frame": material("frame", "#1f2533", 0.6, 0.4),
-    "dark": material("dark", "#1c212c", 0.3, 0.45),
-    "black": material("black", "#0a0c11", 0.1, 0.25),
+    "wall": material("wall", "#4a4e55", 0.0, 0.88),
+    "panel": material("panel", "#5b6068", 0.0, 0.78),
+    "floor": material("floor", "#54514d", 0.0, 0.5),
+    "desk": material("desk", "#6a4a35", 0.0, 0.48),
+    "frame": material("frame", "#3a3e46", 0.85, 0.42),
+    "dark": material("dark", "#25272c", 0.0, 0.5),
+    "black": material("black", "#101114", 0.0, 0.38),
     "glass": material("glass", "#05070a", 0.0, 0.08),
-    "keycap": material("keycap", "#3a4358", 0.05, 0.6),
-    "mat": material("mat", "#161b27", 0.0, 0.95),
-    "silver": material("silver", "#b6c2d3", 0.75, 0.35),
-    "white": material("white", "#dfe5ee", 0.0, 0.45),
+    "keycap": material("keycap", "#40444d", 0.0, 0.62),
+    "mat": material("mat", "#22242a", 0.0, 0.95),
+    "silver": material("silver", "#c3c6ca", 0.95, 0.32),
+    "white": material("white", "#dcdad5", 0.0, 0.45),
     "fabric": material("fabric", "#4b566b", 0.0, 0.9),
-    "pcb": material("pcb", "#0e7490", 0.1, 0.5),
-    "gold": material("gold", "#c9a24b", 0.6, 0.4),
-    "wood": material("wood", "#8a6d43", 0.1, 0.6),
-    "paper": material("paper", "#cbd5e1", 0.0, 0.8),
+    "pcb": material("pcb", "#0b6475", 0.0, 0.42),
+    "gold": material("gold", "#d3a548", 0.95, 0.32),
+    "wood": material("wood", "#a5713f", 0.0, 0.55),
+    "paper": material("paper", "#d8d3c8", 0.0, 0.88),
+    "note": material("note", "#e8c547", 0.0, 0.85),
+    "coffee": material("coffee", "#3b2010", 0.0, 0.35),
     "ink": material("ink", "#1e3a5f", 0.0, 0.8),
     "seal": material("seal", "#b45309", 0.1, 0.6),
     "skin": material("skin", "#d9976c", 0.0, 0.55),
@@ -370,7 +372,7 @@ desk.box((0.062, 0.034, 0.105), "dark", (0.56, DESK_TOP + 0.021, 0.27), bevel=0.
 desk.box((0.005, 0.006, 0.02), "led_cyan", (0.56, DESK_TOP + 0.037, 0.24))
 # Mug
 desk.cylinder(0.04, 0.095, "white", (0.62, DESK_TOP + 0.0475, -0.5), bevel=0.004)
-desk.cylinder(0.034, 0.002, "black", (0.62, DESK_TOP + 0.096, -0.5))
+desk.cylinder(0.034, 0.002, "coffee", (0.62, DESK_TOP + 0.096, -0.5))
 desk.tube([(0.655, 0.825, -0.5), (0.69, 0.82, -0.5), (0.69, 0.78, -0.5), (0.655, 0.775, -0.5)], 0.006, "white")
 # PC di bawah meja
 desk.box((0.24, 0.5, 0.5), "dark", (2.15, 0.26, -0.3), bevel=0.012)
@@ -380,6 +382,47 @@ for y in (0.17, 0.37):
                for a in (k * math.tau / 12 for k in range(12))], 0.004, "led_violet", closed=True, sides=8)
 desk.finish()
 
+# ---------------------------------------------------------------- barang berserakan
+def sheet(model, size, mat, position, turn=0.0, curl=0.0):
+    """Lembar kertas; curl mengangkat sudutnya."""
+    part = bmesh.new()
+    bmesh.ops.create_grid(part, x_segments=8, y_segments=8, size=0.5)
+    for vert in part.verts:
+        u, v = vert.co.x + 0.5, vert.co.y + 0.5
+        vert.co = Vector((vert.co.x * size[0], vert.co.y * size[1], curl * (max(0, u + v - 1.35) ** 2 + 0.4 * max(0, 0.5 - u - v) ** 2)))
+    # Sisi bawah: kertas terlihat dari dua arah dan ikut membuat bayangan
+    bmesh.ops.solidify(part, geom=part.faces[:], thickness=0.0006)
+    model.add(part, mat, position, (-math.pi / 2, 0, turn))
+
+
+mess = Model("static_mess")
+TOP = DESK_TOP + 0.001
+# Sayap kiri: kertas, buku catatan, pensil
+sheet(mess, (0.21, 0.297), "paper", (-1.55, TOP + 0.0015, 0.86), -0.18, 0.05)
+for x, y, width in ((-0.02, 0.09, 0.12), (0, 0.06, 0.15), (-0.01, 0.045, 0.13), (0, -0.01, 0.15), (-0.03, -0.025, 0.09)):
+    turn = Euler((0, -0.18, 0)).to_matrix()
+    mess.box((width, 0.0004, 0.004), "ink", Vector((-1.55, TOP + 0.0026, 0.86)) + turn @ Vector((x, 0, -y)), (0, -0.18, 0))
+mess.box((0.15, 0.014, 0.21), "ink", (-1.42, TOP + 0.007, 1.2), (0, 0.35, 0), bevel=0.003)
+mess.box((0.142, 0.01, 0.204), "paper", (-1.419, TOP + 0.0072, 1.2), (0, 0.35, 0), bevel=0.001)
+aim, middle = Vector((math.cos(1.1), 0, math.sin(1.1))), Vector((-1.44, TOP + 0.018, 1.17))
+mess.tube([middle - aim * 0.08, middle, middle + aim * 0.075], 0.0038, "note", sides=6)
+mess.tube([middle + aim * 0.075, middle + aim * 0.084], 0.0026, "wood", sides=6)
+mess.tube([middle + aim * 0.084, middle + aim * 0.088], 0.0011, "black", sides=6)
+# Obeng di dekat Arduino
+mess.tube([(-0.885, TOP + 0.011, 0.328), (-0.88, TOP + 0.011, 0.33), (-0.84, TOP + 0.011, 0.35), (-0.81, TOP + 0.01, 0.365)], 0.0105, "wire_red", sides=20)
+mess.ball((0.0105,) * 3, "wire_red", (-0.885, TOP + 0.011, 0.328))
+mess.ball((0.0105, 0.0095, 0.0105), "black", (-0.81, TOP + 0.0095, 0.365))
+mess.tube([(-0.8, TOP + 0.009, 0.37), (-0.7, TOP + 0.003, 0.42)], 0.0025, "silver", sides=8)
+# Noda cincin kopi di samping mug
+mess.tube([(0.75 + 0.041 * math.cos(0.4 + 0.26 * k), DESK_TOP + 0.0004, -0.4 + 0.041 * math.sin(0.4 + 0.26 * k))
+           for k in range(21)], 0.0014, "coffee", sides=6, flat=0.6)
+# Buku bertumpuk di ujung kanan meja
+for index, (mat, width, turn) in enumerate((("ink", 0.2, 0.1), ("seal", 0.18, -0.12), ("fabric", 0.17, 0.3))):
+    y = TOP + 0.014 + index * 0.028
+    mess.box((width, 0.026, 0.25), mat, (1.75, y, -0.62), (0, turn, 0), bevel=0.003)
+    mess.box((width - 0.008, 0.02, 0.252), "paper", (1.752, y, -0.62), (0, turn, 0), bevel=0.001)
+mess.finish()
+
 
 # ---------------------------------------------------------------- perangkat
 kinect = Model("mesh_kinect", (0, 1.635, -0.6))
@@ -388,8 +431,8 @@ kinect.box((0.4, 0.046, 0.01), "glass", (0, 0, 0.043), bevel=0.004)
 for x, radius in ((-0.13, 0.019), (0.0, 0.016), (0.07, 0.019)):
     kinect.cylinder(radius, 0.008, "silver", (x, 0, 0.05), "Z", bevel=0.002)
     kinect.cylinder(radius * 0.72, 0.006, "glass", (x, 0, 0.053), "Z", bevel=0.002)
-kinect.box((0.012, 0.012, 0.004), "led_green", (0.165, 0, 0.049))
-kinect.cylinder(0.022, 0.03, "dark", (0, -0.043, 0))
+kinect.box((0.012, 0.012, 0.004), "led_green", (0.165, 0, 0.049), bevel=0.0015)
+kinect.cylinder(0.022, 0.03, "dark", (0, -0.043, 0), bevel=0.002)
 kinect.box((0.13, 0.02, 0.085), "dark", (0, -0.062, 0), bevel=0.008)
 kinect.finish()
 
@@ -416,7 +459,7 @@ arduino.box((0.07, 0.04, 0.045), "black", (-0.125, 0.024, 0.06), bevel=0.004)
 arduino.box((0.13, 0.014, 0.034), "black", (0.055, 0.013, 0.035), bevel=0.002)
 for i in range(12):
     for z in (0.0155, 0.0545):
-        arduino.box((0.004, 0.008, 0.006), "silver", (-0.004 + i * 0.0107, 0.008, z))
+        arduino.box((0.004, 0.008, 0.006), "silver", (-0.004 + i * 0.0107, 0.008, z), bevel=0.0008, segments=1)
 for z, start, pins in ((-0.092, -0.055, 17), (0.092, -0.015, 13)):
     arduino.box((pins * 0.0118, 0.028, 0.013), "black", (start + pins * 0.0059, 0.018, z), bevel=0.001, segments=1)
     for i in range(pins):
@@ -424,8 +467,8 @@ for z, start, pins in ((-0.092, -0.055, 17), (0.092, -0.015, 13)):
 arduino.cylinder(0.011, 0.012, "silver", (-0.04, 0.01, 0.0), bevel=0.002)
 arduino.cylinder(0.009, 0.02, "silver", (-0.065, 0.014, 0.045), bevel=0.002)
 arduino.cylinder(0.009, 0.02, "silver", (-0.065, 0.014, 0.02), bevel=0.002)
-arduino.box((0.01, 0.006, 0.007), "led_green", (0.03, 0.007, -0.05))
-arduino.box((0.01, 0.006, 0.007), "led_red", (0.055, 0.007, -0.05))
+arduino.box((0.01, 0.006, 0.007), "led_green", (0.03, 0.007, -0.05), bevel=0.0015)
+arduino.box((0.01, 0.006, 0.007), "led_red", (0.055, 0.007, -0.05), bevel=0.0015)
 arduino.box((0.24, 0.022, 0.14), "white", (0.32, 0.004, 0.02), bevel=0.004)
 for column in range(20):
     for row in range(10):
@@ -444,7 +487,7 @@ for x, led in ((0.37, "led_red"), (0.4, "led_green")):
 arduino.finish()
 
 table = Model("mesh_interactive_table", (1.75, 0.782, 1.7))
-table.slab((1.3, 0.8, 0.07), 0.05, "desk", (0, -0.036, 0), (-math.pi / 2, 0, 0), bevel=0.01)
+table.slab((1.3, 0.8, 0.07), 0.05, "frame", (0, -0.036, 0), (-math.pi / 2, 0, 0), bevel=0.01)
 table.slab((1.2, 0.7, 0.004), 0.025, "table_screen", (0, 0, 0), (-math.pi / 2, 0, 0))
 table.slab((1.24, 0.74, 0.008), 0.045, "led_cyan", (0, -0.076, 0), (-math.pi / 2, 0, 0))
 table.box((0.44, 0.64, 0.3), "frame", (0, -0.4, 0), bevel=0.03)
@@ -645,14 +688,14 @@ cube.finish()
 
 # Layar dinding: isinya digambar shader di LidarWall.tsx, yang memakai ukuran 2.56 x 1.4 ini
 wall = Model("mesh_interactive_wall", (4.7, 1.5, -1.12))
-wall.box((2.6, 1.44, 0.05), "black")
+wall.box((2.6, 1.44, 0.05), "black", bevel=0.004)
 for side in (-1, 1):
     wall.box((2.8, 0.12, 0.09), "dark", (0, side * 0.76, 0.01), bevel=0.008)
     wall.box((0.12, 1.4, 0.09), "dark", (side * 1.34, 0, 0.01), bevel=0.008)
 wall.box((2.7, 0.012, 0.03), "led_cyan", (0, -0.828, 0))
 # Sensor LiDAR kotak di tengah bingkai atas, memindai bidang tepat di depan layar
 wall.box((0.15, 0.085, 0.1), "frame", (0, 0.765, 0.085), bevel=0.01)
-wall.box((0.06, 0.022, 0.004), "black", (0, 0.775, 0.136))
+wall.box((0.06, 0.022, 0.004), "black", (0, 0.775, 0.136), bevel=0.0015)
 wall.box((0.07, 0.006, 0.05), "led_cyan", (0, 0.721, 0.09))
 wall.finish()
 
@@ -896,7 +939,7 @@ for x in SLOTS:
         frames.box((0.46, 0.024, 0.03), "wood", (x, y, 0.004), bevel=0.005)
     for side in (-0.218, 0.218):
         frames.box((0.024, 0.32, 0.03), "wood", (x + side, 0, 0.004), bevel=0.005)
-    frames.box((0.43, 0.31, 0.012), "dark", (x, 0, -0.006))
+    frames.box((0.43, 0.31, 0.012), "dark", (x, 0, -0.006), bevel=0.002)
     frames.box((0.1, 0.008, 0.012), "led_cyan", (x, 0.185, 0.01))
 parent = frames.finish()
 for index, x in enumerate(SLOTS):

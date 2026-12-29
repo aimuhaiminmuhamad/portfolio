@@ -12,7 +12,7 @@ import {
 } from '../../data/waypoints'
 import { useSceneStore } from '../../store/useSceneStore'
 import { getFraming } from '../../utils/safeArea'
-import { cameraFocus } from './cameraFocus'
+import { cameraFocus, cameraMotion } from './cameraFocus'
 
 const NODES = (Object.keys(CAMERA_WAYPOINTS) as NodeId[]).filter((node) => node !== 'timeline')
 /** Semua perhentian kamera, dari meja sampai kontak. */
@@ -30,6 +30,10 @@ const PANEL_REVEAL = 0.8
 const STOP_RANGE = 0.012
 const PARALLAX_X = 0.25
 const PARALLAX_Y = 0.15
+/** Goyangan kamera genggam, sebanding dengan jarak ke objek. */
+const HANDHELD = 0.0035
+/** Di atas kecepatan ini (meter per detik) kamera dianggap sedang berpindah. */
+const MOVING_SPEED = 0.12
 
 /** Node di posisi scroll ini. Timeline aktif terus sejak tonggak pertama sampai mendekati kontak. */
 function findNode(progress: number): NodeId | null {
@@ -76,6 +80,7 @@ export function CameraRig() {
     target: new Vector3(...CAMERA_WAYPOINTS.hero.target),
     fov: CAMERA_WAYPOINTS.hero.fov,
   })
+  const lastPosition = useRef(new Vector3(...CAMERA_WAYPOINTS.hero.position))
   const scrollProgress = useRef(0)
   const smoothProgress = useRef(0)
   /** Tonggak yang tepat di depan kamera; -1 jika di antara tonggak. */
@@ -187,7 +192,7 @@ export function CameraRig() {
     }
   }, [])
 
-  useFrame(({ camera, size }, delta) => {
+  useFrame(({ camera, size, clock }, delta) => {
     const { activeNode, isTransitioning } = useSceneStore.getState()
     const current = pose.current
 
@@ -214,11 +219,16 @@ export function CameraRig() {
     offset.x = MathUtils.damp(offset.x, offset.pointerX * PARALLAX_X * strength, 4, delta)
     offset.y = MathUtils.damp(offset.y, offset.pointerY * PARALLAX_Y * strength, 4, delta)
 
+    const traveled = lastPosition.current.distanceTo(current.position) + cameraFocus.distanceTo(current.target)
+    cameraMotion.moving = traveled > MOVING_SPEED * delta
+    lastPosition.current.copy(current.position)
     cameraFocus.copy(current.target)
     camera.position.copy(current.position)
     camera.lookAt(current.target)
-    camera.translateX(offset.x)
-    camera.translateY(offset.y)
+    const time = clock.elapsedTime
+    const sway = offset.enabled ? HANDHELD * current.position.distanceTo(current.target) : 0
+    camera.translateX(offset.x + (Math.sin(time * 0.61) + Math.sin(time * 1.37 + 1.3) * 0.5) * sway)
+    camera.translateY(offset.y + (Math.sin(time * 0.83 + 2.1) + Math.sin(time * 1.71) * 0.4) * sway)
     camera.lookAt(current.target)
 
     if (!(camera instanceof PerspectiveCamera)) return

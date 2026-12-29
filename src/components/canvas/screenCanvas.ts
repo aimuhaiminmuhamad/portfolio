@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { CanvasTexture, SRGBColorSpace, type MeshBasicMaterial } from 'three'
 import type { NodeId } from '../../data/waypoints'
 import { useSceneStore } from '../../store/useSceneStore'
+import { cameraMotion } from './cameraFocus'
 
 export const CYAN = '#22d3ee'
 export const PURPLE = '#c084fc'
@@ -33,7 +34,7 @@ export function useScreenTexture([width, height]: [width: number, height: number
     const map = material.current?.map
     const frame = Math.floor(clock.elapsedTime * fps)
     if (!map || frame === lastFrame.current) return
-    if (lastFrame.current >= 0 && HIDDEN_AT.includes(useSceneStore.getState().activeNode)) return
+    if (lastFrame.current >= 0 && (cameraMotion.moving || HIDDEN_AT.includes(useSceneStore.getState().activeNode))) return
     lastFrame.current = frame
     draw((map.image as HTMLCanvasElement).getContext('2d')!, clock.elapsedTime)
     map.needsUpdate = true

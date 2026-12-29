@@ -1,6 +1,6 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Mesh,
   MeshStandardMaterial,
@@ -10,9 +10,11 @@ import {
   type Group,
   type MeshBasicMaterial,
   type Texture,
+  Object3D,
 } from 'three'
 import { CERTIFICATES } from '../../data/certificates'
 import type { TravelNodeId } from '../../data/nodes'
+import { SUN } from '../../data/lighting'
 import type { Vec3 } from '../../data/waypoints'
 import { MonitorScreens } from './AnimatedScreens'
 import { Avatar } from './Avatar'
@@ -21,6 +23,7 @@ import { FoldPhone } from './FoldPhone'
 import { HoloCube } from './HoloCube'
 import { InteractiveObject } from './InteractiveObject'
 import { LidarWall } from './LidarWall'
+import { applySurfaces } from './surfaceMaterials'
 
 // Model dibuat oleh scripts/build_dev_desk.py; dekoder Draco disajikan lokal dari public/draco/.
 const MODEL_URL = '/models/dev_desk.glb'
@@ -171,8 +174,18 @@ function CertificateImage({ url, position }: { url: string; position: Vec3 }) {
   )
 }
 
+const SUN_DISTANCE = 12
+const SUN_POSITION = SUN.target.map((value, axis) => value + SUN.direction[axis] * SUN_DISTANCE) as Vec3
+
 export function DeskScene() {
-  const { nodes } = useGLTF(MODEL_URL, DRACO_PATH)
+  const { nodes, materials } = useGLTF(MODEL_URL, DRACO_PATH)
+  // Sebelum render pertama, agar shader tidak dikompilasi dua kali; material yang sudah siap dilewati.
+  applySurfaces(materials)
+  const sunTarget = useMemo(() => {
+    const target = new Object3D()
+    target.position.set(...SUN.target)
+    return target
+  }, [])
   const model = useRef<Group>(null)
   const light = useRef<DirectionalLight>(null)
 
@@ -193,19 +206,23 @@ export function DeskScene() {
   return (
     <group>
       {/* Shadow map hanya digambar setelah model dimuat dan saat ponsel lipat bergerak. */}
+      <primitive object={sunTarget} />
       <directionalLight
         ref={light}
+        target={sunTarget}
         castShadow
         shadow-autoUpdate={false}
-        position={[2, 5, 4]}
-        intensity={2.6}
-        color="#c7d7ff"
+        position={SUN_POSITION}
+        intensity={SUN.intensity}
+        color={SUN.color}
         shadow-mapSize={[2048, 2048]}
         shadow-normalBias={0.01}
-        shadow-camera-left={-3.5}
-        shadow-camera-right={6.5}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
+        shadow-camera-left={-5.5}
+        shadow-camera-right={5.5}
+        shadow-camera-top={4.5}
+        shadow-camera-bottom={-4.5}
+        shadow-camera-far={24}
+        shadow-radius={2.5}
       />
       <primitive object={nodes.static_lights} />
       <group ref={model}>
@@ -213,6 +230,7 @@ export function DeskScene() {
         {/* Klik pada meja dan avatar tidak menembus ke lantai di belakangnya. */}
         <group onClick={(event) => event.stopPropagation()}>
           <primitive object={nodes.static_desk} />
+          <primitive object={nodes.static_mess} />
           <Avatar nodes={nodes} />
         </group>
         {DEVICES.map(({ node, mesh, labelPosition }) => (

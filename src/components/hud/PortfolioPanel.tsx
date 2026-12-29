@@ -7,6 +7,7 @@ import type { DeviceId } from '../../data/waypoints'
 import { UI } from '../../i18n/ui'
 import { useLanguage } from '../../store/useLanguageStore'
 import { useSceneStore } from '../../store/useSceneStore'
+import { ContactForm } from './ContactForm'
 import { NODE_ICONS } from './nodeIcons'
 import { ProjectThumbnail } from './ProjectThumbnail'
 import { TimelineDetail } from './TimelineDetail'
@@ -83,6 +84,7 @@ function CertificateCards() {
 const EYEBROWS: Partial<Record<TravelNodeId, Localized>> = {
   certificates: UI.achievementsUnlocked,
   timeline: UI.journeyLog,
+  contact: UI.openChannel,
 }
 
 export function PortfolioPanel() {
@@ -123,9 +125,9 @@ export function PortfolioPanel() {
           <p className="text-sm text-slate-400">{node.tagline[language]}</p>
         </div>
       </header>
-      {shownNode === 'timeline' ? (
-        <TimelineDetail />
-      ) : (
+      <ContactForm hidden={shownNode !== 'contact'} />
+      {shownNode === 'timeline' && <TimelineDetail />}
+      {shownNode !== 'timeline' && shownNode !== 'contact' && (
         // data-lenis-prevent: roda mouse menggulir daftar ini, bukan kamera.
         <ul key={shownNode} data-lenis-prevent className="min-h-0 space-y-2 overflow-y-auto p-3">
           {shownNode === 'certificates' ? <CertificateCards /> : <ProjectCards node={shownNode} />}

@@ -5,6 +5,7 @@ import { Suspense, useState } from 'react'
 import { CAMERA_WAYPOINTS } from '../../data/waypoints'
 import { useSceneStore } from '../../store/useSceneStore'
 import { CameraRig } from './CameraRig'
+import { ContactBeacon } from './ContactBeacon'
 import { CareerTimeline } from './CareerTimeline'
 import { DeskScene } from './DeskScene'
 import { Effects } from './Effects'
@@ -56,6 +57,7 @@ export function Experience() {
           <DeskScene />
         </Suspense>
         <CareerTimeline />
+        <ContactBeacon />
         <Effects highQuality={highQuality} />
       </Selection>
     </Canvas>

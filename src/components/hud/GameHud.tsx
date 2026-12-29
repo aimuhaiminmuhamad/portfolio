@@ -36,6 +36,8 @@ export function GameHud() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
+      // ESC saat mengetik di formulir kontak tidak memindahkan kamera.
+      if (event.target instanceof Element && event.target.closest('form')) return
       const state = useSceneStore.getState()
       if (state.selectedProject || state.selectedCertificate) return
       if (state.activeNode !== 'hero') state.travelTo('hero')
@@ -120,7 +122,7 @@ export function GameHud() {
                   aria-label={label[language]}
                   aria-current={isActive ? 'location' : undefined}
                   onClick={() => travelTo(id)}
-                  className={`flex size-10 cursor-pointer items-center justify-center gap-3 rounded transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 full:h-9 full:w-full full:justify-start full:px-2 ${
+                  className={`flex size-10 cursor-pointer items-center justify-center gap-3 rounded transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 full:h-8 full:w-full full:justify-start full:px-2 ${
                     isActive
                       ? 'bg-cyan-400/20 text-cyan-100'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'

@@ -293,9 +293,9 @@ class Model:
 
 # ---------------------------------------------------------------- ruangan & meja
 room = Model("static_room")
-room.box((40, 0.1, 40), "floor", (0, -0.05, 0))
-room.box((40, 8, 0.1), "wall", (0, 4, -1.24))
-for column in range(-12, 6):  # sampai ujung timeline di kiri
+room.box((48, 0.1, 40), "floor", (-4, -0.05, 0))
+room.box((48, 16, 0.1), "wall", (-4, 8, -1.24))  # setinggi ini agar tepinya tidak terlihat di HP
+for column in range(-15, 6):  # sampai amplop kontak di kiri
     for row in range(4):
         room.box((1.56, 1.26, 0.04), "panel", (0.8 + column * 1.6, 0.68 + row * 1.3, -1.17), bevel=0.012, segments=2)
 room.finish()
@@ -593,31 +593,17 @@ hololens.slab((0.2, 0.17, 0.014), 0.04, "frame", (0, -0.193, 0), (-math.pi / 2, 
 hololens.box((0.09, 0.004, 0.004), "led_violet", (0, -0.19, 0.087))
 hololens.finish()
 
-# Layar dinding: ukuran 2.56 x 1.4 dan posisi sensor dipakai LidarScanner di DeskScene.tsx
+# Layar dinding: isinya digambar shader di LidarWall.tsx, yang memakai ukuran 2.56 x 1.4 ini
 wall = Model("mesh_interactive_wall", (4.7, 1.5, -1.12))
-wall.box((2.66, 1.5, 0.05), "dark", bevel=0.012)
-wall.box((2.56, 1.4, 0.004), "table_screen", (0, 0, 0.025))
-wall.box((2.7, 0.012, 0.03), "led_cyan", (0, -0.765, 0))
-for column in range(4):
-    for row in range(2):
-        x, y = -0.93 + column * 0.62, 0.2 - row * 0.62
-        wall.slab((0.54, 0.52, 0.002), 0.03, "screen", (x, y, 0.028))
-        accent = "ui_violet" if (column + row) % 3 == 0 else "ui_cyan"
-        wall.box((0.2, 0.014, 0.002), accent, (x - 0.13, y + 0.2, 0.03))
-        wall.box((0.4, 0.007, 0.002), "ui_dim", (x - 0.03, y - 0.19, 0.03))
-        wall.box((0.3, 0.007, 0.002), "ui_dim", (x - 0.08, y - 0.215, 0.03))
-        ring = [(x + 0.1 * math.cos(a), y + 0.01 + 0.1 * math.sin(a), 0.03) for a in (k * math.tau / 12 for k in range(12))]
-        if (column + row) % 2:
-            wall.tube(ring, 0.004, accent, closed=True, sides=6)
-        else:
-            for i, bar in enumerate((0.07, 0.13, 0.1, 0.17, 0.2)):
-                wall.box((0.035, bar, 0.002), accent, (x - 0.12 + i * 0.06, y - 0.12 + bar / 2, 0.03))
-# Sensor LiDAR 2D di tengah atas, memindai bidang tepat di depan layar
-wall.box((0.16, 0.02, 0.14), "frame", (0, 0.765, 0.05), bevel=0.005)
-wall.cylinder(0.05, 0.03, "black", (0, 0.79, 0.07), bevel=0.004)
-wall.cylinder(0.046, 0.014, "led_red", (0, 0.812, 0.07))
-wall.cylinder(0.05, 0.04, "black", (0, 0.839, 0.07), top=0.044, bevel=0.005)
-wall.tube([(0, 0.79, 0.02), (0.05, 0.8, 0.0), (0.07, 0.95, -0.02), (0.07, 1.12, -0.02)], 0.006, "black")
+wall.box((2.6, 1.44, 0.05), "black")
+for side in (-1, 1):
+    wall.box((2.8, 0.12, 0.09), "dark", (0, side * 0.76, 0.01), bevel=0.008)
+    wall.box((0.12, 1.4, 0.09), "dark", (side * 1.34, 0, 0.01), bevel=0.008)
+wall.box((2.7, 0.012, 0.03), "led_cyan", (0, -0.828, 0))
+# Sensor LiDAR kotak di tengah bingkai atas, memindai bidang tepat di depan layar
+wall.box((0.15, 0.085, 0.1), "frame", (0, 0.765, 0.085), bevel=0.01)
+wall.box((0.06, 0.022, 0.004), "black", (0, 0.775, 0.136))
+wall.box((0.07, 0.006, 0.05), "led_cyan", (0, 0.721, 0.09))
 wall.finish()
 
 # ---------------------------------------------------------------- kursi & avatar

@@ -4,6 +4,7 @@ import {
   Glasses,
   Hand,
   History,
+  Mail,
   Monitor,
   PersonStanding,
   Radar,
@@ -26,4 +27,5 @@ export const NODE_ICONS: Record<TravelNodeId, LucideIcon> = {
   interactive_wall: Radar,
   certificates: Award,
   timeline: History,
+  contact: Mail,
 }

@@ -7,8 +7,8 @@ export interface Certificate {
   year: number;
   /** Keterangan singkat, misalnya masa berlaku atau kategori penghargaan. */
   note?: Localized;
-  /** Path relatif terhadap folder public/. Selama filenya belum ada, placeholder yang tampil. */
-  image: string;
+  /** Path relatif terhadap folder public/. Kosongkan jika gambarnya tidak ada; wajib untuk tiga yang pertama. */
+  image?: string;
   /** Tombol verifikasi hanya tampil jika diisi. */
   verificationUrl?: string;
 }
@@ -42,6 +42,8 @@ export const CERTIFICATES: Certificate[] = [
       ar: 'عن تطبيق Dutch Lady Flying Farm (Android وiOS) في Augmented Reality & Co.، وكانت المساهمة الرئيسية في البرمجة.',
     },
     image: '/certificates/auggie-award-2016.webp',
+    verificationUrl:
+      'https://medium.com/awe-blog/2016-auggie-award-winners-1b5ce4ef0307',
   },
   {
     id: 'smarties-apac-2015',
@@ -55,6 +57,8 @@ export const CERTIFICATES: Certificate[] = [
       ar: 'ذهبية: Cross Media / Cross Mobile Integration. فضية: Most Engaging Mobile Creative. عن تطبيق Dutch Lady في Augmented Reality & Co.',
     },
     image: '/certificates/smarties-apac-2015.webp',
+    verificationUrl:
+      'https://player.vimeo.com/video/143684949',
   },
   {
     id: 'yolo-custom-object-detection',
@@ -84,6 +88,8 @@ export const CERTIFICATES: Certificate[] = [
       ar: 'شهادة تميّز',
     },
     image: '/certificates/unitedbyhcl-hackathon.webp',
+    verificationUrl:
+      'https://drive.google.com/file/d/0B2h4p-6sVhjceU0zVlJkaUtxQkU/view?resourcekey=0-PnFPA9K1rQng12UbRVnOQA',
   },
   {
     id: 'lsp-junior-programmer',
@@ -96,6 +102,5 @@ export const CERTIFICATES: Certificate[] = [
       zh: '有效期：2014年2月 - 2016年2月',
       ar: 'صالحة من فبراير 2014 إلى فبراير 2016',
     },
-    image: '/certificates/lsp-junior-programmer.jpg',
   },
 ];

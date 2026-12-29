@@ -11,7 +11,7 @@ import {
   type PointLight,
 } from 'three'
 import { CAREER, type CareerChapter, type Milestone, type MilestoneKind } from '../../data/timeline'
-import { TIMELINE_STOPS } from '../../data/waypoints'
+import { CAMERA_WAYPOINTS, CONTACT_ENVELOPE_WIDTH, TIMELINE_STOPS } from '../../data/waypoints'
 import { formatPeriod } from '../../i18n/formatPeriod'
 import { LANGUAGES, type Language } from '../../i18n/languages'
 import { UI } from '../../i18n/ui'
@@ -37,9 +37,9 @@ const STEM_LENGTH = CARD_OFFSET - CARD_HEIGHT / 2
 const CHAPTER_STARTS = CAREER.map((_, index) =>
   CAREER.slice(0, index).reduce((total, { items }) => total + items.length, 0),
 )
-/** Rel berawal di LED dinding dekat sertifikat dan berakhir di tonggak paling awal. */
+/** Rel berawal di LED dinding dekat sertifikat dan berakhir di amplop kontak. */
 const RAIL_START = -3.2
-const RAIL_END = TIMELINE_STOPS[TIMELINE_STOPS.length - 1].target[0]
+const RAIL_END = CAMERA_WAYPOINTS.contact.target[0] + CONTACT_ENVELOPE_WIDTH / 2
 const RAIL_LENGTH = RAIL_START - RAIL_END
 const STOP_OFFSET = TIMELINE_STOPS[0].position[0] - TIMELINE_STOPS[0].target[0]
 

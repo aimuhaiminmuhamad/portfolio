@@ -2,7 +2,6 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  MathUtils,
   Mesh,
   MeshStandardMaterial,
   SRGBColorSpace,
@@ -18,6 +17,7 @@ import type { Vec3 } from '../../data/waypoints'
 import { MonitorScreens, PhoneScreen } from './AnimatedScreens'
 import { Avatar } from './Avatar'
 import { InteractiveObject } from './InteractiveObject'
+import { LidarWall } from './LidarWall'
 
 // Model dibuat oleh scripts/build_dev_desk.py; dekoder Draco disajikan lokal dari public/draco/.
 const MODEL_URL = '/models/dev_desk.glb'
@@ -119,71 +119,6 @@ function TableScanner() {
   )
 }
 
-/** Pusat layar mesh_interactive_wall; sensor LiDAR berada di tengah atasnya. */
-const WALL_POSITION: Vec3 = [4.7, 1.5, -1.085]
-const WALL_HALF_WIDTH = 1.28
-const WALL_HALF_HEIGHT = 0.7
-const BEAM_SWING = MathUtils.degToRad(84)
-const TOUCHES: { position: Vec3; color: string }[] = [
-  { position: [-0.78, 0.12, 0], color: CYAN },
-  { position: [0.32, -0.3, 0], color: PURPLE },
-  { position: [0.95, 0.25, 0], color: CYAN },
-  { position: [-0.25, -0.45, 0], color: CYAN },
-]
-
-/** Berkas LiDAR menyapu bidang layar; titik sentuh beriak saat dilewati berkas. */
-function LidarScanner() {
-  const beam = useRef<Group>(null)
-  const ripples = useRef<(Mesh | null)[]>([])
-  const age = useRef(TOUCHES.map(() => 1))
-  const lastAngle = useRef(0)
-
-  useFrame(({ clock }, delta) => {
-    if (!beam.current) return
-    const angle = Math.sin(clock.elapsedTime * 0.9) * BEAM_SWING
-    // Panjang berkas berhenti di tepi layar.
-    const toSide = WALL_HALF_WIDTH / Math.max(0.001, Math.abs(Math.sin(angle)))
-    const toBottom = (WALL_HALF_HEIGHT * 2) / Math.cos(angle)
-    beam.current.rotation.z = angle
-    beam.current.scale.y = Math.min(toSide, toBottom)
-
-    TOUCHES.forEach(({ position: [x, y] }, index) => {
-      const touchAngle = Math.atan2(x, WALL_HALF_HEIGHT - y)
-      const crossed = (lastAngle.current - touchAngle) * (angle - touchAngle) < 0
-      age.current[index] = crossed ? 0 : Math.min(1, age.current[index] + delta / 1.4)
-      const ripple = ripples.current[index]
-      if (!ripple) return
-      ripple.scale.setScalar(0.04 + age.current[index] * 0.16)
-      ;(ripple.material as MeshBasicMaterial).opacity = 1 - age.current[index]
-    })
-    lastAngle.current = angle
-  })
-
-  return (
-    <group position={WALL_POSITION}>
-      {/* Poros group berada di sensor; berkas menjulur ke bawah darinya. */}
-      <group ref={beam} position={[0, WALL_HALF_HEIGHT, 0.004]}>
-        <mesh position={[0, -0.5, 0]}>
-          <planeGeometry args={[0.012, 1]} />
-          <meshBasicMaterial color="#f87171" transparent opacity={0.75} depthWrite={false} toneMapped={false} />
-        </mesh>
-      </group>
-      {TOUCHES.map(({ position, color }, index) => (
-        <mesh
-          key={index}
-          ref={(mesh) => {
-            ripples.current[index] = mesh
-          }}
-          position={position}
-        >
-          <ringGeometry args={[0.88, 1, 48]} />
-          <meshBasicMaterial color={color} transparent depthWrite={false} toneMapped={false} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 /** Tengah ketiga bidang kertas di bingkai (cert_image_0..2), sedikit di depannya. */
 const FRAME_SLOTS: Vec3[] = [-0.52, 0, 0.52].map((x) => [-1.6 + x, 1.85, -1.121])
 const FRAME_WIDTH = 0.41
@@ -275,12 +210,12 @@ export function DeskScene() {
             {node === 'desktop' && <MonitorScreens />}
             {node === 'mobile' && <PhoneScreen />}
             {node === 'interactive_table' && <TableScanner />}
-            {node === 'interactive_wall' && <LidarScanner />}
+            {node === 'interactive_wall' && <LidarWall />}
             {node === 'certificates' &&
               FRAME_SLOTS.slice(0, CERTIFICATES.length).map((position, index) => (
                 <CertificateImage
                   key={CERTIFICATES[index].id}
-                  url={CERTIFICATES[index].image}
+                  url={CERTIFICATES[index].image!}
                   position={position}
                 />
               ))}

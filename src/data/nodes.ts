@@ -152,4 +152,19 @@ export const TRAVEL_NODES: TravelNode[] = [
       ar: 'المسيرة المهنية والتعليم والإنجازات',
     },
   },
+  {
+    id: 'contact',
+    label: {
+      en: 'Contact',
+      id: 'Kontak',
+      zh: '联系我',
+      ar: 'تواصل معي',
+    },
+    tagline: {
+      en: 'Have a project in mind? Send me a message.',
+      id: 'Punya ide proyek? Kirim pesan ke saya.',
+      zh: '有项目想法？给我留言吧。',
+      ar: 'لديك فكرة مشروع؟ أرسل لي رسالة.',
+    },
+  },
 ];

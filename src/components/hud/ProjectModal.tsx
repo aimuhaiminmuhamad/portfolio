@@ -110,7 +110,7 @@ function CertificateDetail({ certificate }: { certificate: Certificate }) {
   const [imageFailed, setImageFailed] = useState(false)
   return (
     <>
-      {imageFailed ? (
+      {!certificate.image ? null : imageFailed ? (
         <MediaFallback>{UI.imageUnavailable[language]}</MediaFallback>
       ) : (
         <a

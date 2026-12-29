@@ -231,6 +231,19 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
   ],
   desktop: [
     {
+      id: 'pc-hyundai-ioniq-racing',
+      title: 'Hyundai IONIQ Racing Game',
+      description: {
+        en: 'A PC racing game for Hyundai Motors Indonesia. Players register, choose an IONIQ Electric colour, then race against the clock for a place on the leaderboard.',
+        id: 'Game balap PC untuk Hyundai Motors Indonesia. Pemain mendaftar, memilih warna IONIQ Electric, lalu berpacu dengan waktu untuk masuk leaderboard.',
+        zh: '为 Hyundai Motors Indonesia 打造的 PC 赛车游戏。玩家注册后选择 IONIQ Electric 的颜色，在限时内竞速，争夺排行榜名次。',
+        ar: 'لعبة سباق للحاسوب لصالح Hyundai Motors Indonesia. يسجّل اللاعب ويختار لون IONIQ Electric ثم يسابق الوقت لدخول لوحة الصدارة.',
+      },
+      year: 2021,
+      techStack: ['PC Game', 'Leaderboard'],
+      videoUrl: 'https://drive.google.com/file/d/1zx2TUF9p23bLrDXJ4jhYr1QGHCc-0ctv/view',
+    },
+    {
       id: 'pc-pokemon-mondelez',
       title: 'Mondelez Pokémon',
       description: {

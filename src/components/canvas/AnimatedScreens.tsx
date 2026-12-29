@@ -23,7 +23,7 @@ const MONO = 'ui-monospace, Consolas, monospace'
 const SANS = 'system-ui, "Segoe UI", sans-serif'
 
 /** Dari node ini layar tidak terlihat, jadi tidak perlu digambar ulang. */
-const HIDDEN_AT: NodeId[] = ['timeline', 'interactive_wall', 'certificates']
+const HIDDEN_AT: NodeId[] = ['timeline', 'contact', 'interactive_wall', 'certificates']
 
 type Draw = (context: CanvasRenderingContext2D, time: number) => void
 

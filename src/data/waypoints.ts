@@ -14,17 +14,18 @@ export type NodeId =
   | 'hololens'
   | 'interactive_wall'
   | 'certificates'
-  | 'timeline';
+  | 'timeline'
+  | 'contact';
 
-/** Node yang memiliki daftar proyek (semua kecuali hero, certificates, dan timeline). */
-export type DeviceId = Exclude<NodeId, 'hero' | 'certificates' | 'timeline'>;
+/** Node yang memiliki daftar proyek (semua kecuali hero, certificates, timeline, dan contact). */
+export type DeviceId = Exclude<NodeId, 'hero' | 'certificates' | 'timeline' | 'contact'>;
 
 export interface CameraWaypoint {
   position: Vec3;
   /** Titik lookAt kamera. */
   target: Vec3;
   fov: number;
-  /** Posisi pada scroll progress: 0.0 - 1.0 untuk meja, di atas 1.0 untuk timeline. */
+  /** Posisi pada scroll progress: 0.0 - 1.0 untuk meja, di atas 1.0 untuk timeline dan kontak. */
   scrollOffset: number;
   /** Durasi tween GSAP dalam detik. */
   duration: number;
@@ -54,8 +55,21 @@ export const TIMELINE_STOPS: CameraWaypoint[] = CAREER_STOPS.map((_, index) => {
   };
 });
 
+/** Lebar amplop neon di dinding; rel timeline berakhir di sisi kanannya. */
+export const CONTACT_ENVELOPE_WIDTH = 0.9;
+const CONTACT_SHIFT_X = -1.9;
+const LAST_STOP = TIMELINE_STOPS[TIMELINE_STOPS.length - 1];
+
+/** Perhentian terakhir: formulir kontak, satu langkah setelah ujung timeline. */
+const CONTACT: CameraWaypoint = {
+  ...LAST_STOP,
+  position: [LAST_STOP.position[0] + CONTACT_SHIFT_X, LAST_STOP.position[1], LAST_STOP.position[2]],
+  target: [LAST_STOP.target[0] + CONTACT_SHIFT_X, LAST_STOP.target[1], LAST_STOP.target[2]],
+  scrollOffset: LAST_STOP.scrollOffset + 0.12,
+};
+
 /** Progress di ujung bawah halaman. */
-export const MAX_SCROLL_OFFSET = TIMELINE_STOPS[TIMELINE_STOPS.length - 1].scrollOffset;
+export const MAX_SCROLL_OFFSET = CONTACT.scrollOffset;
 
 export const CAMERA_WAYPOINTS: Record<NodeId, CameraWaypoint> = {
   hero: {
@@ -137,4 +151,5 @@ export const CAMERA_WAYPOINTS: Record<NodeId, CameraWaypoint> = {
     duration: 1.4,
   },
   timeline: TIMELINE_START,
+  contact: CONTACT,
 };

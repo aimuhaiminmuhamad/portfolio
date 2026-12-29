@@ -49,6 +49,7 @@ npm run lint      # Oxlint
 ```text
 WebsitePorto/
 ├── public/
+│   ├── __forms.html              # Pendaftaran formulir kontak untuk Netlify Forms (field = ContactForm.tsx)
 │   ├── certificates/             # Gambar sertifikat (3 pertama tampil di bingkai 3D)
 │   ├── draco/                    # Dekoder Draco lokal untuk useGLTF
 │   └── models/
@@ -73,14 +74,17 @@ WebsitePorto/
 │   │   │   ├── Experience.tsx    # Canvas utama, Lighting, Post-processing
 │   │   │   ├── Effects.tsx       # Post-processing & Depth of Field saat zoom
 │   │   │   ├── CareerTimeline.tsx # Rel waktu setelah Certificates (scrollOffset > 1.0)
+│   │   │   ├── ContactBeacon.tsx # Amplop neon di ujung timeline (node contact)
 │   │   │   ├── Avatar.tsx        # Avatar mengetik (sendi terpisah dari GLB)
 │   │   │   ├── AnimatedScreens.tsx # Isi monitor & smartphone (CanvasTexture)
 │   │   │   ├── CameraRig.tsx     # Logika GSAP Click-to-Zoom + Scroll Spline
 │   │   │   ├── DeskScene.tsx     # Memuat dev_desk.glb + cincin pemindai & gambar sertifikat
+│   │   │   ├── LidarWall.tsx     # Shader layar interactive wall (berkas LiDAR, gelombang, titik sentuh)
 │   │   │   ├── ObjectLabel.tsx   # Nama perangkat di atas objek (DOM, bukan Html drei)
 │   │   │   └── InteractiveObject.tsx # Hover rim glow, label, & click-to-zoom
 │   │   └── hud/
 │   │       ├── GameHud.tsx       # Menu navigasi ala Game (Select Target / Node)
+│   │       ├── ContactForm.tsx   # Formulir kontak (Netlify Forms)
 │   │       ├── TimelineDetail.tsx # Isi panel timeline: navigasi tahun & detail
 │   │       ├── ProjectThumbnail.tsx # Gambar kustom > thumbnail Drive/YouTube > ikon perangkat
 │   │       ├── PortfolioPanel.tsx# Card "Project Unlocked / Quest Log" saat zoom

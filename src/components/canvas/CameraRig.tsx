@@ -14,7 +14,7 @@ import { getFraming } from '../../utils/safeArea'
 import { cameraFocus } from './cameraFocus'
 
 const NODES = (Object.keys(CAMERA_WAYPOINTS) as NodeId[]).filter((node) => node !== 'timeline')
-/** Semua perhentian kamera, dari meja sampai ujung timeline. */
+/** Semua perhentian kamera, dari meja sampai kontak. */
 const WAYPOINTS = [...NODES.map((node) => CAMERA_WAYPOINTS[node]), ...TIMELINE_STOPS].sort(
   (a, b) => a.scrollOffset - b.scrollOffset,
 )
@@ -28,8 +28,9 @@ const PANEL_REVEAL = 0.8
 const PARALLAX_X = 0.25
 const PARALLAX_Y = 0.15
 
-/** Node di posisi scroll ini. Timeline aktif terus sejak tonggak pertama, tanpa jeda antar-tonggak. */
+/** Node di posisi scroll ini. Timeline aktif terus sejak tonggak pertama sampai mendekati kontak. */
 function findNode(progress: number): NodeId | null {
+  if (progress >= CAMERA_WAYPOINTS.contact.scrollOffset - FOCUS_RANGE) return 'contact'
   if (progress >= CAMERA_WAYPOINTS.timeline.scrollOffset - FOCUS_RANGE) return 'timeline'
   return (
     NODES.find((id) => Math.abs(CAMERA_WAYPOINTS[id].scrollOffset - progress) <= FOCUS_RANGE) ??

@@ -12,6 +12,7 @@ export type NodeId =
   | 'mobile'
   | 'vr'
   | 'hololens'
+  | 'holo_cube'
   | 'interactive_wall'
   | 'certificates'
   | 'timeline'
@@ -25,7 +26,7 @@ export interface CameraWaypoint {
   /** Titik lookAt kamera. */
   target: Vec3;
   fov: number;
-  /** Posisi pada scroll progress: 0.0 - 1.0 untuk meja, di atas 1.0 untuk timeline dan kontak. */
+  /** Posisi pada scroll progress: 0.0 - 1.1 untuk meja, di atas 1.1 untuk timeline dan kontak. */
   scrollOffset: number;
   /** Durasi tween GSAP dalam detik. */
   duration: number;
@@ -39,7 +40,7 @@ const TIMELINE_START: CameraWaypoint = {
   position: [-4.55, 1.8, 1.4],
   target: [-4.8, 1.7, -1.0],
   fov: 38,
-  scrollOffset: 1.1,
+  scrollOffset: 1.2,
   duration: 1.5,
 };
 
@@ -136,18 +137,25 @@ export const CAMERA_WAYPOINTS: Record<NodeId, CameraWaypoint> = {
     scrollOffset: 0.8,
     duration: 1.2,
   },
+  holo_cube: {
+    position: [3.5, 1.38, 1.6],
+    target: [2.95, 1.0, -0.15],
+    fov: 30,
+    scrollOffset: 0.9,
+    duration: 1.3,
+  },
   interactive_wall: {
     position: [4.3, 1.65, 2.35],
     target: [4.7, 1.55, -1.1],
     fov: 42,
-    scrollOffset: 0.9,
+    scrollOffset: 1.0,
     duration: 1.4,
   },
   certificates: {
     position: [-1.6, 2.1, 1.6],
     target: [-1.6, 1.85, -1.1],
     fov: 36,
-    scrollOffset: 1.0,
+    scrollOffset: 1.1,
     duration: 1.4,
   },
   timeline: TIMELINE_START,

@@ -8,7 +8,7 @@ export interface Project {
   /** Kosongkan jika tahunnya belum pasti. */
   year?: number;
   techStack: string[];
-  /** Link share Google Drive atau YouTube; utils/video.ts mengubahnya ke URL iframe. */
+  /** Link share Google Drive atau YouTube; utils/video.ts mengubahnya ke URL iframe. Tanpa video dan websiteUrl, kartu bertanda "Segera hadir". */
   videoUrl?: string;
   /** Situs yang bisa dijelajahi langsung di modal, sebagai ganti video. Situsnya harus mengizinkan iframe. */
   websiteUrl?: string;
@@ -751,6 +751,42 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
       },
       techStack: ['HoloLens 2', 'Unity', 'MRTK'],
       videoUrl: 'https://drive.google.com/file/d/13R7e8FbrSYvG-TLK90KxsU_ptCoGPG_q/view',
+    },
+  ],
+  // PLACEHOLDER: ganti judul dan deskripsi, lalu isi videoUrl setelah videonya direkam.
+  holo_cube: [
+    {
+      id: 'holo-cube-placeholder-1',
+      title: 'Holographic Project 01',
+      description: {
+        en: 'A holographic cube project. Details and a demo video are on the way.',
+        id: 'Proyek holographic cube. Detail dan video demonya sedang disiapkan.',
+        zh: '全息立方体项目。详情与演示视频即将推出。',
+        ar: 'مشروع مكعّب هولوغرافي. التفاصيل وفيديو العرض قريبًا.',
+      },
+      techStack: ['Holographic Display'],
+    },
+    {
+      id: 'holo-cube-placeholder-2',
+      title: 'Holographic Project 02',
+      description: {
+        en: 'A holographic cube project. Details and a demo video are on the way.',
+        id: 'Proyek holographic cube. Detail dan video demonya sedang disiapkan.',
+        zh: '全息立方体项目。详情与演示视频即将推出。',
+        ar: 'مشروع مكعّب هولوغرافي. التفاصيل وفيديو العرض قريبًا.',
+      },
+      techStack: ['Holographic Display'],
+    },
+    {
+      id: 'holo-cube-placeholder-3',
+      title: 'Holographic Project 03',
+      description: {
+        en: 'A holographic cube project. Details and a demo video are on the way.',
+        id: 'Proyek holographic cube. Detail dan video demonya sedang disiapkan.',
+        zh: '全息立方体项目。详情与演示视频即将推出。',
+        ar: 'مشروع مكعّب هولوغرافي. التفاصيل وفيديو العرض قريبًا.',
+      },
+      techStack: ['Holographic Display'],
     },
   ],
   interactive_wall: [

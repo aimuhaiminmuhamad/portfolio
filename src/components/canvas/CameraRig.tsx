@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import Lenis from 'lenis'
 import { useEffect, useRef } from 'react'
 import { CatmullRomCurve3, MathUtils, PerspectiveCamera, Vector3 } from 'three'
+import { playSound } from '../../audio/sound'
 import {
   CAMERA_WAYPOINTS,
   MAX_SCROLL_OFFSET,
@@ -25,6 +26,8 @@ const TARGET_CURVE = new CatmullRomCurve3(WAYPOINTS.map((w) => new Vector3(...w.
 const FOCUS_RANGE = 0.035
 /** Panel muncul setelah transisi langsung mencapai 80%. */
 const PANEL_REVEAL = 0.8
+/** Jarak scroll dari sebuah tonggak yang dianggap tepat di sana (jarak antar-tonggak 0.08). */
+const STOP_RANGE = 0.012
 const PARALLAX_X = 0.25
 const PARALLAX_Y = 0.15
 
@@ -75,6 +78,8 @@ export function CameraRig() {
   })
   const scrollProgress = useRef(0)
   const smoothProgress = useRef(0)
+  /** Tonggak yang tepat di depan kamera; -1 jika di antara tonggak. */
+  const currentStop = useRef(-1)
   const parallax = useRef({ pointerX: 0, pointerY: 0, x: 0, y: 0, enabled: true })
 
   /** Pergeseran dan pelonggaran bingkai agar objek tidak tertutup HUD. */
@@ -194,6 +199,14 @@ export function CameraRig() {
         delta,
       )
       samplePath(smoothProgress.current, current)
+      const stop = TIMELINE_STOPS.findIndex(
+        ({ scrollOffset }) => Math.abs(scrollOffset - smoothProgress.current) < STOP_RANGE,
+      )
+      if (stop !== currentStop.current) {
+        currentStop.current = stop
+        // Nada naik sedikit di tiap tonggak.
+        if (stop >= 0) void playSound('timeline', { rate: 0.9 + stop * 0.05 })
+      }
     }
 
     const offset = parallax.current

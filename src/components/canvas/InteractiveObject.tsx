@@ -2,6 +2,7 @@ import { useCursor } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
 import { Select } from '@react-three/postprocessing'
 import { useState, type ReactNode } from 'react'
+import { playSound } from '../../audio/sound'
 import { TRAVEL_NODES, type TravelNodeId } from '../../data/nodes'
 import type { Vec3 } from '../../data/waypoints'
 import { useLanguage } from '../../store/useLanguageStore'
@@ -33,6 +34,7 @@ export function InteractiveObject({
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation()
     setHovered(false)
+    void playSound('click')
     useSceneStore.getState().travelTo(node)
   }
 

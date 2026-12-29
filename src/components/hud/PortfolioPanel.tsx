@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { CERTIFICATES } from '../../data/certificates'
 import { TRAVEL_NODES, type TravelNodeId } from '../../data/nodes'
-import { PROJECTS } from '../../data/projects'
+import { PROJECTS, type Project } from '../../data/projects'
 import type { Localized } from '../../i18n/languages'
 import type { DeviceId } from '../../data/waypoints'
 import { UI } from '../../i18n/ui'
@@ -45,6 +45,11 @@ function Card({ title, year, action, thumbnail, onClick, children }: CardProps) 
   )
 }
 
+function getAction({ websiteUrl, videoUrl }: Project) {
+  if (websiteUrl) return UI.exploreWebsite
+  return videoUrl ? UI.watchVideo : UI.comingSoon
+}
+
 function ProjectCards({ node }: { node: DeviceId }) {
   const language = useLanguage()
   const setSelectedProject = useSceneStore((state) => state.setSelectedProject)
@@ -53,7 +58,7 @@ function ProjectCards({ node }: { node: DeviceId }) {
       key={project.id}
       title={project.title}
       year={project.year}
-      action={(project.websiteUrl ? UI.exploreWebsite : UI.watchVideo)[language]}
+      action={getAction(project)[language]}
       thumbnail={<ProjectThumbnail project={project} node={node} />}
       onClick={() => setSelectedProject(project)}
     >

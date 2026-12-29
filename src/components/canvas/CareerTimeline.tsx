@@ -10,6 +10,7 @@ import {
   type MeshBasicMaterial,
   type PointLight,
 } from 'three'
+import { playSound } from '../../audio/sound'
 import { CAREER, type CareerChapter, type Milestone, type MilestoneKind } from '../../data/timeline'
 import { CAMERA_WAYPOINTS, CONTACT_ENVELOPE_WIDTH, TIMELINE_STOPS } from '../../data/waypoints'
 import { formatPeriod } from '../../i18n/formatPeriod'
@@ -148,6 +149,7 @@ function LaneCard({ milestone, lane, first, last }: LaneCardProps) {
         onClick={(event) => {
           if (!isReachable()) return
           event.stopPropagation()
+          void playSound('click')
           useSceneStore.getState().travelTo('timeline', first)
         }}
         onPointerOver={(event) => {

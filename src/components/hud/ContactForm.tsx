@@ -1,5 +1,6 @@
 import { Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { playSound } from '../../audio/sound'
 import { UI } from '../../i18n/ui'
 import { useLanguage } from '../../store/useLanguageStore'
 
@@ -35,9 +36,11 @@ export function ContactForm({ hidden }: { hidden: boolean }) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       form.reset()
       setStatus('sent')
+      void playSound('success')
     } catch (error) {
       console.error('Contact form failed', error)
       setStatus('error')
+      void playSound('error')
     }
   }
 

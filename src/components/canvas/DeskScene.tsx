@@ -16,7 +16,9 @@ import type { TravelNodeId } from '../../data/nodes'
 import type { Vec3 } from '../../data/waypoints'
 import { MonitorScreens } from './AnimatedScreens'
 import { Avatar } from './Avatar'
+import { FloorCat } from './FloorCat'
 import { FoldPhone } from './FoldPhone'
+import { HoloCube } from './HoloCube'
 import { InteractiveObject } from './InteractiveObject'
 import { LidarWall } from './LidarWall'
 
@@ -42,6 +44,7 @@ const DEVICES: DeviceConfig[] = [
   { node: 'mobile', mesh: 'mesh_mobile', labelPosition: [0.95, 1.12, -0.1] },
   { node: 'vr', mesh: 'mesh_vr', labelPosition: [1.45, 1.17, 0] },
   { node: 'hololens', mesh: 'mesh_hololens', labelPosition: [2.05, 1.14, 0] },
+  { node: 'holo_cube', mesh: 'mesh_holo_cube', labelPosition: [2.95, 1.33, 0] },
   { node: 'interactive_wall', mesh: 'mesh_interactive_wall', labelPosition: [5.3, 2.42, -1.05] },
   { node: 'certificates', mesh: 'mesh_certificates', labelPosition: [-1.6, 2.13, -1.13] },
 ]
@@ -207,8 +210,11 @@ export function DeskScene() {
       <primitive object={nodes.static_lights} />
       <group ref={model}>
         <primitive object={nodes.static_room} />
-        <primitive object={nodes.static_desk} />
-        <Avatar nodes={nodes} />
+        {/* Klik pada meja dan avatar tidak menembus ke lantai di belakangnya. */}
+        <group onClick={(event) => event.stopPropagation()}>
+          <primitive object={nodes.static_desk} />
+          <Avatar nodes={nodes} />
+        </group>
         {DEVICES.map(({ node, mesh, labelPosition }) => (
           <InteractiveObject key={node} node={node} labelPosition={labelPosition}>
             <primitive object={nodes[mesh]} />
@@ -217,6 +223,7 @@ export function DeskScene() {
               <FoldPhone base={nodes.fold_base} cover={nodes.fold_cover} onMove={refreshShadow} />
             )}
             {node === 'interactive_table' && <TableScanner />}
+            {node === 'holo_cube' && <HoloCube />}
             {node === 'interactive_wall' && <LidarWall />}
             {node === 'certificates' &&
               FRAME_SLOTS.slice(0, CERTIFICATES.length).map((position, index) => (
@@ -229,6 +236,7 @@ export function DeskScene() {
           </InteractiveObject>
         ))}
       </group>
+      <FloorCat nodes={nodes} />
     </group>
   )
 }

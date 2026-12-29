@@ -108,6 +108,21 @@ export const TRAVEL_NODES: TravelNode[] = [
     },
   },
   {
+    id: 'holo_cube',
+    label: {
+      en: 'Holographic Cube',
+      id: 'Holographic Cube',
+      zh: '全息立方体',
+      ar: 'مكعّب هولوغرافي',
+    },
+    tagline: {
+      en: 'Floating 3D holographic displays',
+      id: 'Display hologram 3D yang melayang',
+      zh: '悬浮 3D 全息展示',
+      ar: 'عروض هولوغرافية ثلاثية الأبعاد عائمة',
+    },
+  },
+  {
     id: 'interactive_wall',
     label: {
       en: 'Interactive Wall',

@@ -8,10 +8,12 @@ angkanya bisa dicocokkan langsung dengan src/data/waypoints.ts.
 """
 import math
 import os
+import random
 
 import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "models", "dev_desk.glb")
 TO_BLENDER = Matrix.Rotation(math.pi / 2, 4, "X")  # (x, y, z) -> (x, -z, y)
@@ -73,6 +75,13 @@ M = {
     "cushion": material("cushion", "#3d404a", 0.0, 0.9),
     "gray": material("gray", "#5f5c64", 0.1, 0.5),
     "visor": material("visor", "#1b4a63", 0.2, 0.12, "#0e5a7a", 0.3, alpha=0.45),
+    "holo_glass": material("holo_glass", "#04080f", 0.0, 0.55, alpha=0.55),
+    "fur": material("fur", "#dca06a", 0.0, 0.85),
+    "fur_light": material("fur_light", "#f3e2c9", 0.0, 0.85),
+    "fur_dark": material("fur_dark", "#45291f", 0.0, 0.85),
+    "ear_inner": material("ear_inner", "#b97f62", 0.0, 0.85),
+    "amber": material("amber", "#c07a1c", 0.0, 0.2),
+    "nose": material("nose", "#a85f50", 0.0, 0.5),
     "wire_red": material("wire_red", "#dc2626", 0.0, 0.5),
     "wire_yellow": material("wire_yellow", "#eab308", 0.0, 0.5),
     "wire_blue": material("wire_blue", "#2563eb", 0.0, 0.5),
@@ -272,6 +281,36 @@ class Model:
         evaluated.to_mesh_clear()
         bpy.data.objects.remove(obj)
         self.add(result, mat)
+
+    def spots(self, tree, marks, mat, lift=0.0016):
+        """Bercak datar yang mengikuti permukaan. Tiap mark: (titik di luar, titik tujuan, setengah panjang, setengah lebar, putaran)."""
+        for start, goal, length, width, turn in marks:
+            start, goal = Vector(start), Vector(goal)
+            hit, normal, _, _ = tree.ray_cast(start, (goal - start).normalized())
+            if hit is None:
+                continue
+            forward = Vector((0, 0, 1)) if abs(normal.z) < 0.9 else Vector((0, 1, 0))
+            forward = (forward - normal * forward.dot(normal)).normalized()
+            side = normal.cross(forward)
+            part, rings = bmesh.new(), []
+
+            def on_surface(u, v):
+                point = hit + forward * (u * math.cos(turn) - v * math.sin(turn)) + side * (u * math.sin(turn) + v * math.cos(turn))
+                spot, spot_normal, _, _ = tree.find_nearest(point)
+                return part.verts.new(spot + spot_normal * lift)
+
+            center = on_surface(0, 0)
+            for scale in (0.5, 1):
+                rings.append([on_surface(length * scale * math.cos(k * math.tau / 12), width * scale * math.sin(k * math.tau / 12))
+                              for k in range(12)])
+            for k in range(12):
+                j = (k + 1) % 12
+                part.faces.new((center, rings[0][k], rings[0][j]))
+                part.faces.new((rings[0][k], rings[1][k], rings[1][j], rings[0][j]))
+            part.normal_update()
+            if sum((face.normal for face in part.faces), Vector()).dot(normal) < 0:
+                bmesh.ops.reverse_faces(part, faces=part.faces[:])
+            self.add(part, mat)
 
     def finish(self, weighted=True, sharp_angle=35):
         mesh = bpy.data.meshes.new(self.name)
@@ -591,6 +630,19 @@ hololens.slab((0.2, 0.17, 0.014), 0.04, "frame", (0, -0.193, 0), (-math.pi / 2, 
 hololens.box((0.09, 0.004, 0.004), "led_violet", (0, -0.19, 0.087))
 hololens.finish()
 
+# Kubus hologram di atas alas, di samping HoloLens. Gedung hologramnya digambar di HoloCube.tsx.
+cube = Model("mesh_holo_cube", (2.95, 0.99, -0.15))
+cube.box((0.4, 0.72, 0.36), "frame", (0, -0.63, 0), bevel=0.01)
+cube.box((0.36, 0.006, 0.006), "led_cyan", (0, -0.3, 0.182))
+cube.box((0.36, 0.05, 0.32), "black", (0, -0.25, 0), bevel=0.004)
+cube.box((0.48, 0.1, 0.42), "dark", (0, -0.18, 0), bevel=0.006)
+cube.box((0.48, 0.045, 0.42), "dark", (0, 0.2175, 0), bevel=0.006)
+for side in (-1, 1):
+    cube.box((0.022, 0.34, 0.42), "dark", (side * 0.229, 0.035, 0), bevel=0.004)
+cube.box((0.43, 0.002, 0.38), "black", (0, -0.129, 0))
+cube.box((0.43, 0.003, 0.45), "holo_glass", (0, 0.035, 0), (math.radians(41), 0, 0))  # kaca pemantul miring
+cube.finish()
+
 # Layar dinding: isinya digambar shader di LidarWall.tsx, yang memakai ukuran 2.56 x 1.4 ini
 wall = Model("mesh_interactive_wall", (4.7, 1.5, -1.12))
 wall.box((2.6, 1.44, 0.05), "black")
@@ -724,6 +776,118 @@ for side in (-1, 1):
     eyes.ball((0.0135, 0.0175, 0.007), "black", (x - side * 0.004, -0.001, -0.1505))
     eyes.ball((0.0055, 0.0065, 0.003), "paper", (x - side * 0.004 + 0.007, 0.011, -0.1565))
 eyes.finish(sharp_angle=60)
+
+# ---------------------------------------------------------------- kucing
+# Bergaya serval: telinga besar berjambul, bintik cokelat, ekor bergelang. Menghadap +Z, telapak di y = 0.
+# Kepala, mata, kaki, dan ruas ekor terpisah dengan origin di sendinya; FloorCat.tsx yang menggerakkannya.
+rng = random.Random(7)
+cat = Model("cat_body")
+cat.organic([("ball", (0, 0.275, 0.115), (0.07, 0.085, 0.088)), ("ball", (0, 0.29, -0.12), (0.068, 0.078, 0.085)),
+             ("limb", (0, 0.285, 0.11), (0, 0.292, -0.12), 0.068, 0.064), ("limb", (0, 0.31, 0.15), (0, 0.4, 0.205), 0.055, 0.045)],
+            "fur", voxel=0.008, smooth=5, ratio=0.35)
+tree = BVHTree.FromBMesh(cat.bm)
+cat.spots(tree, [((0, 0.27, 0.5), (0, 0.29, 0.1), 0.05, 0.034, 0)], "fur_light", 0.0012)  # dada
+marks = []
+for row in range(9):
+    z = 0.165 - row * 0.043
+    for column in range(-4, 5):
+        angle = (column + (0.5 if row % 2 else 0)) * 0.46 + rng.uniform(-0.07, 0.07)
+        if abs(angle) > 2.0:
+            continue
+        depth = z + rng.uniform(-0.006, 0.006)
+        size = rng.uniform(0.0095, 0.0135)
+        stretch = 1.75 if abs(angle) < 0.7 else 1.25  # garis memanjang di punggung, bulat di perut
+        marks.append(((0.3 * math.sin(angle), 0.285 + 0.3 * math.cos(angle), depth), (0, 0.285, depth),
+                      size * stretch, size, rng.uniform(-0.3, 0.3)))
+cat.spots(tree, marks, "fur_dark")
+body = cat.finish(sharp_angle=80)
+
+head = Model("cat_head", (0, 0.4, 0.2), body)
+head.organic([("limb", (0, -0.015, 0), (0, 0.03, 0.03), 0.045, 0.05), ("ball", (0, 0.055, 0.045), (0.088, 0.074, 0.076)),
+              ("ball", (0, 0.03, 0.085), (0.05, 0.036, 0.04))]
+             + [("ball", (side * 0.055, 0.028, 0.045), (0.036, 0.034, 0.04)) for side in (-1, 1)], "fur", voxel=0.0065, smooth=4, ratio=0.4)
+tree = BVHTree.FromBMesh(head.bm)
+head.organic([("ball", (side * 0.017, 0.022, 0.113), (0.021, 0.016, 0.017)) for side in (-1, 1)]
+             + [("ball", (0, 0.008, 0.103), (0.02, 0.013, 0.018))], "fur_light", voxel=0.004, smooth=3, ratio=0.35)
+head.ball((0.0105, 0.007, 0.007), "nose", (0, 0.037, 0.129))
+marks = [((x, 0.4, 0.2), (x * 0.9, 0.09, 0.07), 0.018, 0.0045, x * 6) for x in (-0.026, -0.009, 0.009, 0.026)]
+marks += [((x, 0.4, 0.02), (x, 0.09, 0.02), 0.012, 0.005, 0) for x in (-0.034, -0.012, 0.012, 0.034)]
+for side in (-1, 1):
+    marks += [((side * 0.3, 0.03 + dy, 0.075 + dz), (0, 0.03 + dy, 0.06 + dz), size, size * 0.7, 0)
+              for dy, dz, size in ((0.018, -0.005, 0.02), (-0.004, 0.0, 0.009), (-0.016, -0.026, 0.009), (0.004, -0.045, 0.011), (0.035, -0.05, 0.01))]
+head.spots(tree, marks, "fur_dark")
+for side in (-1, 1):
+    # Telinga: lembar meruncing yang condong keluar, bagian dalam menghadap depan
+    base, tip = Vector((side * 0.052, 0.098, 0.03)), Vector((side * 0.098, 0.235, 0.022))
+    middle = base.lerp(tip, 0.45) + Vector((side * 0.008, 0, 0))
+    head.organic([("limb", base, middle, 0.044, 0.038), ("limb", middle, tip, 0.038, 0.008)], "fur", voxel=0.005, smooth=3, ratio=0.35)
+    ear = BVHTree.FromBMesh(head.bm)
+    lean = math.atan2(side * 0.046, 0.137)
+    # Normal menghadap depan, jadi "forward" pada spots() adalah +Y; putar mengikuti kemiringan telinga.
+    target = base.lerp(tip, 0.42) + Vector((side * 0.004, 0, 0))
+    head.spots(ear, [(target + Vector((0, 0, 0.2)), target, 0.054, 0.025, -lean)], "ear_inner")
+    back = base.lerp(tip, 0.55)
+    head.spots(ear, [(back - Vector((0, 0, 0.2)), back, 0.032, 0.03, lean)], "fur_dark")
+    for dx in (-0.006, 0.0, 0.007):  # jambul di ujung
+        head.tube([tip - Vector((0, 0.022, 0)), tip + Vector((side * 0.004 + dx * 0.5, 0.012, 0)),
+                   tip + Vector((side * 0.012 + dx * 1.6, 0.036 - abs(dx), 0))], 0.0034, "fur_dark", sides=6)
+    for dy in (-0.004, 0.005):  # kumis
+        head.tube([(side * 0.026, 0.021 + dy, 0.12), (side * 0.06, 0.022 + dy * 2.4, 0.118), (side * 0.094, 0.014 + dy * 3.6, 0.104)],
+                  0.0007, "paper", sides=5)
+head = head.finish(sharp_angle=80)
+eyes = Model("cat_eyes", (0, 0.063, 0.0), head)
+for side in (-1, 1):
+    turn = (0, side * 0.42, 0)
+    normal = Vector((math.sin(turn[1]), 0, math.cos(turn[1])))
+    center = Vector((side * 0.041, 0, 0.098))
+    eyes.ball((0.0265, 0.0258, 0.014), "black", center, turn)
+    eyes.ball((0.0235, 0.0228, 0.012), "white", center + normal * 0.0035, turn)
+    eyes.ball((0.019, 0.0202, 0.009), "amber", center + normal * 0.008 - Vector((side * 0.001, 0, 0)), turn)
+    eyes.ball((0.0112, 0.0145, 0.006), "black", center + normal * 0.0125 - Vector((side * 0.001, 0, 0)), turn)
+    eyes.ball((0.0042, 0.0042, 0.003), "paper", center + normal * 0.0172 + Vector((0.004, 0.007, 0)), turn)
+eyes.finish(sharp_angle=80)
+
+LEGS = {  # sendi atas, arah paha, arah betis sampai telapak
+    "F": (Vector((0.043, 0.25, 0.125)), Vector((0, -0.115, -0.012)), Vector((0, -0.113, 0.012)), (0.039, 0.024, 0.02)),
+    "B": (Vector((0.043, 0.27, -0.125)), Vector((0, -0.125, 0.04)), Vector((0, -0.123, -0.055)), (0.053, 0.027, 0.019)),
+}
+for end, (joint, thigh, shin, (top, knee, ankle)) in LEGS.items():
+    for side, tag in ((-1, "L"), (1, "R")):
+        upper = Model(f"cat_leg_{end}{tag}", Vector((side * joint.x, joint.y, joint.z)), body)
+        upper.organic([("limb", (0, 0, 0), thigh, top, knee)], "fur", voxel=0.0065, smooth=3, ratio=0.35)
+        tree = BVHTree.FromBMesh(upper.bm)
+        upper.spots(tree, [(thigh * k + Vector((side * 0.2, dy, dz)), thigh * k + Vector((0, dy, dz)), size, size * 0.8, 0.4)
+                           for k, dy, dz, size in ((0.05, 0, 0.018, 0.011), (0.1, 0, -0.018, 0.012), (0.42, 0, 0.0, 0.011),
+                                                   (0.7, 0, 0.012, 0.008), (0.75, 0, -0.012, 0.008))], "fur_dark")
+        upper = upper.finish(sharp_angle=80)
+        lower = Model(f"cat_shin_{end}{tag}", thigh, upper)
+        foot = Vector((0, shin.y, shin.z))
+        lower.organic([("limb", (0, 0, 0), foot * 0.86, knee, ankle), ("ball", foot + Vector((0, 0.006, 0.014)), (0.026, 0.0185, 0.034))],
+                      "fur", voxel=0.0055, smooth=3, ratio=0.35)
+        tree = BVHTree.FromBMesh(lower.bm)
+        lower.spots(tree, [(foot * k + Vector((side * 0.2, 0, dz)), foot * k + Vector((0, 0, dz)), 0.006, 0.0045, 0)
+                           for k, dz in ((0.12, 0.008), (0.32, -0.006), (0.5, 0.005), (0.68, -0.004))], "fur_dark")
+        for toe in (-0.008, 0.008):
+            lower.box((0.0016, 0.012, 0.004), "fur_dark", foot + Vector((toe, 0.004, 0.0465)))
+        lower.finish(sharp_angle=80)
+
+# Ekor: tiap ruas anak dari ruas sebelumnya, arah +Y; lengkungnya diatur FloorCat.tsx
+parent, joint = body, Vector((0, 0.325, -0.19))
+for index in range(6):
+    radius = 0.021 - index * 0.0008
+    segment = Model(f"cat_tail_{index}", joint, parent)
+    shade = "fur" if index < 3 else "fur_dark" if index % 2 else "fur_light"
+    segment.cylinder(radius, 0.05, shade, (0, 0.025, 0), top=radius - 0.0008, sides=20)
+    segment.ball((radius,) * 3, shade)
+    if index < 3:
+        for k in range(3):
+            angle = k * math.tau / 3 + index
+            tree = BVHTree.FromBMesh(segment.bm)
+            direction = Vector((math.sin(angle), 0, math.cos(angle)))
+            segment.spots(tree, [(direction * 0.1 + Vector((0, 0.028, 0)), (0, 0.028, 0), 0.011, 0.008, 0)], "fur_dark")
+    if index == 5:
+        segment.ball((radius - 0.0008, 0.03, radius - 0.0008), shade, (0, 0.05, 0))
+    parent, joint = segment.finish(sharp_angle=80), Vector((0, 0.05, 0))
 
 frames = Model("mesh_certificates", (-1.6, 1.85, -1.13))
 SLOTS = (-0.52, 0.0, 0.52)

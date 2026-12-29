@@ -3,6 +3,8 @@ import type { Localized } from './languages'
 /** Teks antarmuka. Teks isi portofolio berada di src/data/. */
 export const UI = {
   language: { en: 'Language', id: 'Bahasa', zh: '语言', ar: 'اللغة' },
+  muteSound: { en: 'Mute sound', id: 'Matikan suara', zh: '关闭声音', ar: 'كتم الصوت' },
+  enableSound: { en: 'Turn on sound', id: 'Nyalakan suara', zh: '打开声音', ar: 'تشغيل الصوت' },
   bio: {
     en: 'Head of IT and Unity Certified VR Developer. Scroll to explore, or pick a device.',
     id: 'Head of IT dan Unity Certified VR Developer. Scroll untuk menjelajah, atau pilih perangkat.',
@@ -17,6 +19,7 @@ export const UI = {
   missionDetail: { en: 'Mission detail', id: 'Detail misi', zh: '任务详情', ar: 'تفاصيل المهمة' },
   achievement: { en: 'Achievement', id: 'Pencapaian', zh: '成就', ar: 'إنجاز' },
   watchVideo: { en: 'Watch video', id: 'Lihat video', zh: '观看视频', ar: 'شاهد الفيديو' },
+  comingSoon: { en: 'Coming soon', id: 'Segera hadir', zh: '即将推出', ar: 'قريبًا' },
   exploreWebsite: { en: 'Explore website', id: 'Jelajahi website', zh: '浏览网站', ar: 'استكشف الموقع' },
   openWebsite: { en: 'Open website', id: 'Buka website', zh: '打开网站', ar: 'فتح الموقع' },
   viewCertificate: { en: 'View certificate', id: 'Lihat sertifikat', zh: '查看证书', ar: 'عرض الشهادة' },

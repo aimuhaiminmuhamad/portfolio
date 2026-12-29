@@ -50,6 +50,7 @@ npm run lint      # Oxlint
 WebsitePorto/
 ├── public/
 │   ├── __forms.html              # Pendaftaran formulir kontak untuk Netlify Forms (field = ContactForm.tsx)
+│   ├── audio/                    # Musik & efek suara CC0 (sumber di CREDITS.txt)
 │   ├── certificates/             # Gambar sertifikat (3 pertama tampil di bingkai 3D)
 │   ├── thumbnails/               # Thumbnail proyek websiteUrl
 │   ├── draco/                    # Dekoder Draco lokal untuk useGLTF
@@ -60,6 +61,8 @@ WebsitePorto/
 ├── scripts/
 │   └── build_dev_desk.py         # Generator dev_desk.glb
 ├── src/
+│   ├── audio/
+│   │   └── sound.ts              # playSound, musik latar, dan pemicu suara (klik, objek terpilih)
 │   ├── data/
 │   │   ├── waypoints.ts          # Koordinat kamera & FOV (hero, kinect, vr, dll)
 │   │   ├── projects.ts           # Data portofolio untuk tiap perangkat
@@ -69,12 +72,13 @@ WebsitePorto/
 │   ├── i18n/                     # Bahasa en/id/zh/ar: daftar bahasa, teks UI, format tanggal
 │   ├── store/
 │   │   ├── useLanguageStore.ts   # Bahasa aktif (localStorage) + atribut lang/dir
+│   │   ├── useSoundStore.ts      # Suara menyala/mati (localStorage)
 │   │   └── useSceneStore.ts      # Zustand store: activeNode, focusedNode, isTransitioning, travelTo, selectedProject, selectedCertificate
 │   ├── components/
 │   │   ├── canvas/
 │   │   │   ├── Experience.tsx    # Canvas utama, Lighting, Post-processing
 │   │   │   ├── Effects.tsx       # Post-processing & Depth of Field saat zoom
-│   │   │   ├── CareerTimeline.tsx # Rel waktu setelah Certificates (scrollOffset > 1.0)
+│   │   │   ├── CareerTimeline.tsx # Rel waktu setelah Certificates (scrollOffset > 1.1)
 │   │   │   ├── ContactBeacon.tsx # Amplop neon di ujung timeline (node contact)
 │   │   │   ├── Avatar.tsx        # Avatar mengetik (sendi terpisah dari GLB)
 │   │   │   ├── AnimatedScreens.tsx # Isi monitor (CanvasTexture)
@@ -83,11 +87,14 @@ WebsitePorto/
 │   │   │   ├── screenCanvas.ts   # Hook tekstur kanvas & helper gambar untuk semua layar
 │   │   │   ├── CameraRig.tsx     # Logika GSAP Click-to-Zoom + Scroll Spline
 │   │   │   ├── DeskScene.tsx     # Memuat dev_desk.glb + cincin pemindai & gambar sertifikat
+│   │   │   ├── FloorCat.tsx      # Kucing di lantai: klik lantai -> efek pulse & kucing berjalan ke sana
+│   │   │   ├── HoloCube.tsx      # Gedung hologram berputar di dalam kubus
 │   │   │   ├── LidarWall.tsx     # Shader layar interactive wall (berkas LiDAR, gelombang, titik sentuh)
 │   │   │   ├── ObjectLabel.tsx   # Nama perangkat di atas objek (DOM, bukan Html drei)
 │   │   │   └── InteractiveObject.tsx # Hover rim glow, label, & click-to-zoom
 │   │   └── hud/
 │   │       ├── GameHud.tsx       # Menu navigasi ala Game (Select Target / Node)
+│   │       ├── SoundToggle.tsx   # Tombol suara
 │   │       ├── ContactForm.tsx   # Formulir kontak (Netlify Forms)
 │   │       ├── TimelineDetail.tsx # Isi panel timeline: navigasi tahun & detail
 │   │       ├── ProjectThumbnail.tsx # Gambar kustom > thumbnail Drive/YouTube > ikon perangkat
@@ -95,6 +102,7 @@ WebsitePorto/
 │   │       └── ProjectModal.tsx  # Detail case study / video demo
 │   ├── utils/
 │   │   ├── video.ts              # Link Drive/YouTube -> URL iframe & thumbnail
+│   │   ├── floorPath.ts          # Jalur kucing mengitari perabot (samakan dengan skrip Blender)
 │   │   └── safeArea.ts           # Area bebas HUD untuk bingkai kamera (samakan dengan varian wide/full di index.css)
 │   ├── App.tsx
 │   └── main.tsx

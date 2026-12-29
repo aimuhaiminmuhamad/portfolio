@@ -1,5 +1,6 @@
 import {
   Award,
+  Box,
   CircuitBoard,
   Glasses,
   Hand,
@@ -24,6 +25,7 @@ export const NODE_ICONS: Record<TravelNodeId, LucideIcon> = {
   mobile: Smartphone,
   vr: RectangleGoggles,
   hololens: Glasses,
+  holo_cube: Box,
   interactive_wall: Radar,
   certificates: Award,
   timeline: History,

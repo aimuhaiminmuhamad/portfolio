@@ -122,7 +122,7 @@ export function GameHud() {
                   aria-label={label[language]}
                   aria-current={isActive ? 'location' : undefined}
                   onClick={() => travelTo(id)}
-                  className={`flex size-10 cursor-pointer items-center justify-center gap-3 rounded transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 full:h-8 full:w-full full:justify-start full:px-2 ${
+                  className={`flex size-10 cursor-pointer items-center justify-center gap-3 rounded transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 full:h-7.5 full:w-full full:justify-start full:px-2 ${
                     isActive
                       ? 'bg-cyan-400/20 text-cyan-100'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'

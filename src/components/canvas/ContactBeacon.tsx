@@ -1,6 +1,7 @@
 import { useCursor } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useRef, useState } from 'react'
+import { playSound } from '../../audio/sound'
 import { MathUtils, type Group, type MeshStandardMaterial } from 'three'
 import { CAMERA_WAYPOINTS, CONTACT_ENVELOPE_WIDTH, type Vec3 } from '../../data/waypoints'
 import { useSceneStore } from '../../store/useSceneStore'
@@ -49,6 +50,7 @@ export function ContactBeacon() {
         // Raycaster tidak memeriksa visible.
         if (!root.current?.visible) return
         event.stopPropagation()
+        void playSound('click')
         useSceneStore.getState().travelTo('contact')
       }}
       onPointerOver={() => root.current?.visible && setHovered(true)}

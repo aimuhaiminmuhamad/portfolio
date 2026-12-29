@@ -79,7 +79,14 @@ function ProjectDetail({ project }: { project: Project }) {
   const video = parseVideo(project.videoUrl)
   return (
     <>
-      {video ? (
+      {project.websiteUrl ? (
+        <iframe
+          src={project.websiteUrl}
+          title={project.title}
+          allow="fullscreen; gyroscope; accelerometer; xr-spatial-tracking"
+          className="h-[62dvh] w-full rounded bg-black"
+        />
+      ) : video ? (
         <iframe
           src={video.embedUrl}
           title={project.title}
@@ -95,6 +102,12 @@ function ProjectDetail({ project }: { project: Project }) {
           {[project.year, ...project.techStack].filter(Boolean).join(' / ')}
         </bdi>
       </p>
+      {project.websiteUrl && (
+        <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+          {UI.openWebsite[language]}
+          <ExternalLink aria-hidden className="size-4" />
+        </a>
+      )}
       {video && (
         <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
           {(video.provider === 'youtube' ? UI.openInYouTube : UI.openInDrive)[language]}

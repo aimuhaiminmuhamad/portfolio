@@ -17,6 +17,8 @@ export const UI = {
   missionDetail: { en: 'Mission detail', id: 'Detail misi', zh: '任务详情', ar: 'تفاصيل المهمة' },
   achievement: { en: 'Achievement', id: 'Pencapaian', zh: '成就', ar: 'إنجاز' },
   watchVideo: { en: 'Watch video', id: 'Lihat video', zh: '观看视频', ar: 'شاهد الفيديو' },
+  exploreWebsite: { en: 'Explore website', id: 'Jelajahi website', zh: '浏览网站', ar: 'استكشف الموقع' },
+  openWebsite: { en: 'Open website', id: 'Buka website', zh: '打开网站', ar: 'فتح الموقع' },
   viewCertificate: { en: 'View certificate', id: 'Lihat sertifikat', zh: '查看证书', ar: 'عرض الشهادة' },
   close: { en: 'Close', id: 'Tutup', zh: '关闭', ar: 'إغلاق' },
   videoUnavailable: { en: 'Demo video is not available yet.', id: 'Video demo belum tersedia.', zh: '演示视频暂未提供。', ar: 'فيديو العرض غير متوفر بعد.' },

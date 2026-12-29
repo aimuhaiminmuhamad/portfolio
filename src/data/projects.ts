@@ -9,8 +9,10 @@ export interface Project {
   year?: number;
   techStack: string[];
   /** Link share Google Drive atau YouTube; utils/video.ts mengubahnya ke URL iframe. */
-  videoUrl: string;
-  /** Opsional, mis. '/thumbnails/nama.jpg' di folder public/. Jika kosong, dipakai thumbnail videonya. */
+  videoUrl?: string;
+  /** Situs yang bisa dijelajahi langsung di modal, sebagai ganti video. Situsnya harus mengizinkan iframe. */
+  websiteUrl?: string;
+  /** Opsional, mis. '/thumbnails/nama.jpg' di folder public/. Jika kosong, dipakai thumbnail videonya; wajib untuk websiteUrl. */
   thumbnail?: string;
 }
 
@@ -115,6 +117,19 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
   ],
   leap_motion: [
     {
+      id: 'leap-allianz-slingshot',
+      title: 'Allianz Slingshot Game',
+      description: {
+        en: 'A multiplayer PC game for Allianz Asia Summit 2025 in Kuala Lumpur, where players 2 and 3 play with their hands through Leap Motion. I was the lead developer.',
+        id: 'Game PC multiplayer untuk Allianz Asia Summit 2025 di Kuala Lumpur. Pemain 2 dan 3 bermain dengan gerakan tangan melalui Leap Motion. Saya berperan sebagai lead developer.',
+        zh: '为吉隆坡 Allianz Asia Summit 2025 打造的多人 PC 游戏，2 号和 3 号玩家通过 Leap Motion 用手势操作。我担任开发负责人。',
+        ar: 'لعبة حاسوب جماعية لقمة Allianz Asia Summit 2025 في كوالالمبور، يلعب فيها اللاعبان 2 و3 بحركات اليد عبر Leap Motion. توليت قيادة التطوير.',
+      },
+      year: 2025,
+      techStack: ['Leap Motion', 'Arduino', 'PC'],
+      videoUrl: 'https://www.youtube.com/watch?v=dCJoCOworFs',
+    },
+    {
       id: 'leap-mpa-gallery',
       title: 'MPA Gallery Highlight',
       description: {
@@ -156,13 +171,13 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
       id: 'arduino-allianz-slingshot',
       title: 'Allianz Slingshot Game',
       description: {
-        en: 'A multiplayer PC game for Allianz Asia Summit 2025 in Kuala Lumpur, played with a physical slingshot and hand-tracking sensors. I was the lead developer.',
-        id: 'Game PC multiplayer untuk Allianz Asia Summit 2025 di Kuala Lumpur, dimainkan dengan ketapel fisik dan sensor pelacak tangan. Saya berperan sebagai lead developer.',
-        zh: '为吉隆坡 Allianz Asia Summit 2025 打造的多人 PC 游戏，使用实体弹弓和手部追踪传感器进行游戏。我担任开发负责人。',
-        ar: 'لعبة حاسوب جماعية لقمة Allianz Asia Summit 2025 في كوالالمبور، تُلعب بمقلاع حقيقي ومستشعرات تتبع اليد. توليت قيادة التطوير.',
+        en: 'A multiplayer PC game for Allianz Asia Summit 2025 in Kuala Lumpur, played with a physical slingshot and Leap Motion. I was the lead developer.',
+        id: 'Game PC multiplayer untuk Allianz Asia Summit 2025 di Kuala Lumpur, dimainkan dengan ketapel fisik dan Leap Motion. Saya berperan sebagai lead developer.',
+        zh: '为吉隆坡 Allianz Asia Summit 2025 打造的多人 PC 游戏，使用实体弹弓和 Leap Motion 进行游戏。我担任开发负责人。',
+        ar: 'لعبة حاسوب جماعية لقمة Allianz Asia Summit 2025 في كوالالمبور، تُلعب بمقلاع حقيقي وLeap Motion. توليت قيادة التطوير.',
       },
       year: 2025,
-      techStack: ['Arduino', 'PC', 'Hand Tracking'],
+      techStack: ['Arduino', 'Leap Motion', 'PC'],
       videoUrl: 'https://www.youtube.com/watch?v=dCJoCOworFs',
     },
     {
@@ -280,6 +295,44 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
       videoUrl: 'https://drive.google.com/file/d/1lDDUvqJmtVpmokVkstAzk9YDx8TE9hVC/view',
     },
     {
+      id: 'pc-coloring-scan',
+      title: 'Coloring Scan to Screen',
+      description: {
+        en: 'Colour a sheet, scan it with a phone, and the drawing comes alive in an undersea world on the big screen.',
+        id: 'Warnai lembar gambar, pindai dengan HP, lalu gambarnya hidup di dunia bawah laut pada layar besar.',
+        zh: '为画纸上色，用手机扫描，画作便会在大屏幕的海底世界中活起来。',
+        ar: 'لوّن الورقة وامسحها بالهاتف، فتنبض الرسمة بالحياة في عالم تحت الماء على الشاشة الكبيرة.',
+      },
+      techStack: ['PC', 'Mobile', 'Marker Tracking'],
+      videoUrl: 'https://drive.google.com/file/d/1ABIU2_Y9Mekea1NxrZfAoFSpp4U1SVRF/view',
+    },
+    {
+      id: 'pc-coloring-sg-families',
+      title: 'SG Families Coloring',
+      description: {
+        en: 'Colour a rabbit character, scan it with a phone, and it joins the carrot farm on the big screen. Each character carries a family value, such as love and respect.',
+        id: 'Warnai karakter kelinci, pindai dengan HP, lalu karakternya muncul di kebun wortel pada layar besar. Tiap karakter membawa nilai keluarga, seperti kasih sayang dan rasa hormat.',
+        zh: '为兔子角色上色并用手机扫描，它就会出现在大屏幕的胡萝卜农场里。每个角色代表一种家庭价值观，例如爱与尊重。',
+        ar: 'لوّن شخصية الأرنب وامسحها بالهاتف لتنضم إلى مزرعة الجزر على الشاشة الكبيرة. تحمل كل شخصية قيمة عائلية مثل الحب والاحترام.',
+      },
+      year: 2022,
+      techStack: ['PC', 'Mobile', 'Marker Tracking'],
+      videoUrl: 'https://drive.google.com/file/d/1U_XCc2jd2uXfn0QNSFCkb2X2w8T0Foaf/view',
+    },
+    {
+      id: 'pc-metaverse-demo',
+      title: 'PC Metaverse Demo',
+      description: {
+        en: 'A virtual Singapore where players build an avatar, explore the island, chat with each other, watch films at the cinema, and play a claw machine mini game.',
+        id: 'Singapura virtual tempat pemain membuat avatar, menjelajahi pulau, mengobrol, menonton film di bioskop, dan memainkan mini game mesin capit.',
+        zh: '虚拟新加坡：玩家可创建虚拟形象、探索岛屿、互相聊天、在影院看片，并玩抓娃娃机小游戏。',
+        ar: 'سنغافورة افتراضية ينشئ فيها اللاعبون شخصياتهم ويستكشفون الجزيرة ويتحادثون ويشاهدون الأفلام في السينما ويلعبون لعبة الرافعة المصغّرة.',
+      },
+      year: 2022,
+      techStack: ['PC', 'Multiplayer', 'Avatar'],
+      videoUrl: 'https://drive.google.com/file/d/15YEoejKqDuquL444Gjmw6FJ8ZsuwORlw/view',
+    },
+    {
       id: 'pc-gucci-video-booth',
       title: 'Gucci Interactive Video Booth',
       description: {
@@ -386,6 +439,46 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
       },
       techStack: ['Unity WebGL', 'C#', 'API'],
       videoUrl: 'https://drive.google.com/file/d/10hAWoB1lN9ba6almjWnmu0vcJIBRf3ru/view',
+    },
+    {
+      id: 'tour-universitas-indonesia',
+      title: 'Universitas Indonesia Virtual Tour',
+      description: {
+        en: 'A 360° tour of the Faculty of Computer Science buildings at Universitas Indonesia.',
+        id: 'Tur 360° gedung Fakultas Ilmu Komputer Universitas Indonesia.',
+        zh: '印度尼西亚大学计算机科学学院教学楼的 360° 导览。',
+        ar: 'جولة 360° في مباني كلية علوم الحاسوب بجامعة إندونيسيا.',
+      },
+      techStack: ['Virtual Tour', '360°', 'Web'],
+      websiteUrl: 'https://ui-vtour.netlify.app/',
+      thumbnail: '/thumbnails/ui-vtour.webp',
+    },
+    {
+      id: 'tour-politeknik-negeri-padang',
+      title: 'Politeknik Negeri Padang Virtual Tour',
+      description: {
+        en: 'A 360° tour of the Politeknik Negeri Padang campus, with a VR mode.',
+        id: 'Tur 360° kampus Politeknik Negeri Padang, dilengkapi mode VR.',
+        zh: '巴东国立理工学院校园的 360° 导览，支持 VR 模式。',
+        ar: 'جولة 360° في حرم Politeknik Negeri Padang مع وضع الواقع الافتراضي.',
+      },
+      techStack: ['Virtual Tour', '360°', 'Web'],
+      websiteUrl: 'https://pnpvtour.netlify.app/',
+      thumbnail: '/thumbnails/pnpvtour.webp',
+    },
+    {
+      id: 'web-wedding-invitation-360',
+      title: '360° Wedding Invitation',
+      description: {
+        en: 'A wedding invitation in the form of a 360° gallery, where guests look around the room to see the photos and event details.',
+        id: 'Undangan pernikahan berbentuk galeri 360°. Tamu melihat sekeliling ruangan untuk menemukan foto dan detail acara.',
+        zh: '以 360° 画廊呈现的婚礼请柬，宾客可环顾房间查看照片和婚礼详情。',
+        ar: 'دعوة زفاف على شكل معرض 360°، يتجول فيه الضيوف بنظرهم لرؤية الصور وتفاصيل الحفل.',
+      },
+      year: 2020,
+      techStack: ['360°', 'Web'],
+      websiteUrl: 'https://rifki-devi.netlify.app/',
+      thumbnail: '/thumbnails/rifki-devi.webp',
     },
     {
       id: 'tour-lancome',
@@ -595,6 +688,19 @@ export const PROJECTS: Record<DeviceId, Project[]> = {
       year: 2026,
       techStack: ['Meta Quest 3', 'VR Simulation'],
       videoUrl: 'https://www.youtube.com/watch?v=9GiTocdbnKc',
+    },
+    {
+      id: 'vr-diabetes-education',
+      title: 'VR Diabetes Education',
+      description: {
+        en: 'A hand-tracked VR experience about managing diabetes. Users fill a plate and see how each food affects blood sugar, then follow guided head, arm, and walking exercises.',
+        id: 'Pengalaman VR dengan hand tracking tentang mengelola diabetes. Pengguna menyusun isi piring dan melihat pengaruh tiap makanan pada gula darah, lalu mengikuti panduan gerak kepala, tangan, dan jalan.',
+        zh: '关于糖尿病管理的手部追踪 VR 体验。用户搭配餐盘，查看每种食物对血糖的影响，再跟随指导完成头部、手臂和步行运动。',
+        ar: 'تجربة واقع افتراضي بتتبّع اليد حول التحكم في السكري. يملأ المستخدم طبقه ويرى تأثير كل طعام في سكر الدم، ثم يتبع تمارين موجّهة للرأس والذراعين والمشي.',
+      },
+      year: 2026,
+      techStack: ['Meta Quest', 'Hand Tracking'],
+      videoUrl: 'https://drive.google.com/file/d/1tZxdmnfJfZogWFYksk3S0hNARJDllPQb/view',
     },
     {
       id: 'vr-jetsurf',

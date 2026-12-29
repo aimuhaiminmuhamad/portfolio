@@ -51,6 +51,7 @@ WebsitePorto/
 ├── public/
 │   ├── __forms.html              # Pendaftaran formulir kontak untuk Netlify Forms (field = ContactForm.tsx)
 │   ├── certificates/             # Gambar sertifikat (3 pertama tampil di bingkai 3D)
+│   ├── thumbnails/               # Thumbnail proyek websiteUrl
 │   ├── draco/                    # Dekoder Draco lokal untuk useGLTF
 │   └── models/
 │       └── dev_desk.glb          # File 3D meja dari Blender (compressed Draco)

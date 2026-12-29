@@ -53,7 +53,7 @@ function ProjectCards({ node }: { node: DeviceId }) {
       key={project.id}
       title={project.title}
       year={project.year}
-      action={UI.watchVideo[language]}
+      action={(project.websiteUrl ? UI.exploreWebsite : UI.watchVideo)[language]}
       thumbnail={<ProjectThumbnail project={project} node={node} />}
       onClick={() => setSelectedProject(project)}
     >

@@ -38,8 +38,8 @@ function parseYouTube(url: URL): Video | null {
 }
 
 /** Mengembalikan null jika bukan link video Drive atau YouTube yang valid. */
-export function parseVideo(videoUrl: string): Video | null {
-  if (!URL.canParse(videoUrl)) return null
+export function parseVideo(videoUrl: string | undefined): Video | null {
+  if (!videoUrl || !URL.canParse(videoUrl)) return null
   const url = new URL(videoUrl)
   if (url.protocol !== 'https:') return null
   if (url.hostname === 'drive.google.com') return parseDrive(url)

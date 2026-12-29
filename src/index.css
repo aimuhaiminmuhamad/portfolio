@@ -13,11 +13,41 @@ html {
 
 @theme {
   --animate-rise: rise 350ms ease-out;
+  --animate-wheel: wheel 1.6s ease-in-out infinite;
+  --animate-chevron: chevron 1.6s ease-in-out infinite;
 
   @keyframes rise {
     from {
       opacity: 0;
       transform: translateY(0.75rem);
+    }
+  }
+
+  /* Satuan px di sini mengikuti viewBox SVG ikon mouse. */
+  @keyframes wheel {
+    0% {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    30% {
+      opacity: 1;
+    }
+    80%,
+    100% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes chevron {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(-1px);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(1px);
     }
   }
 }

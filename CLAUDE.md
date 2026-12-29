@@ -100,6 +100,7 @@ WebsitePorto/
 │   │   └── hud/
 │   │       ├── GameHud.tsx       # Menu navigasi ala Game (Select Target / Node)
 │   │       ├── SoundToggle.tsx   # Tombol suara
+│   │       ├── ScrollIntro.tsx   # Ajakan scroll di awal: scene & menu diburamkan + ikon mouse
 │   │       ├── ContactForm.tsx   # Formulir kontak (Netlify Forms)
 │   │       ├── TimelineDetail.tsx # Isi panel timeline: navigasi tahun & detail
 │   │       ├── ProjectThumbnail.tsx # Gambar kustom > thumbnail Drive/YouTube > ikon perangkat

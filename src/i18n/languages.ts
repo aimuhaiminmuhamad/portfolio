@@ -1,6 +1,6 @@
 export const LANGUAGES = {
   en: { label: 'English', short: 'EN', locale: 'en-GB', dir: 'ltr' },
-  id: { label: 'Bahasa Indonesia', short: 'ID', locale: 'id-ID', dir: 'ltr' },
+  id: { label: 'Bahasa', short: 'ID', locale: 'id-ID', dir: 'ltr' },
   zh: { label: '中文', short: '中文', locale: 'zh-CN', dir: 'ltr' },
   // Angka Latin agar tahun dan IPK sama di semua bahasa.
   ar: { label: 'العربية', short: 'ع', locale: 'ar-u-nu-latn', dir: 'rtl' },

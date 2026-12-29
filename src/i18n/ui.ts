@@ -11,6 +11,7 @@ export const UI = {
     zh: 'IT 主管，Unity 认证 VR 开发者。滚动浏览，或选择一个设备。',
     ar: 'رئيس قسم تقنية المعلومات ومطوّر واقع افتراضي معتمد من Unity. مرّر للاستكشاف أو اختر جهازًا.',
   },
+  scrollToExplore: { en: 'Scroll to explore', id: 'Scroll untuk menjelajah', zh: '滚动探索', ar: 'مرّر للاستكشاف' },
   back: { en: 'Back to desk', id: 'Kembali ke meja', zh: '返回工作台', ar: 'العودة إلى المكتب' },
   selectTarget: { en: 'Select target', id: 'Pilih tujuan', zh: '选择目标', ar: 'اختر الوجهة' },
   projectUnlocked: { en: 'Project unlocked', id: 'Proyek terbuka', zh: '项目已解锁', ar: 'تم فتح المشروع' },

@@ -5,6 +5,7 @@ import { UI } from '../../i18n/ui'
 import { useLanguage } from '../../store/useLanguageStore'
 import { useSceneStore } from '../../store/useSceneStore'
 import { NODE_ICONS } from './nodeIcons'
+import { ScrollIntro } from './ScrollIntro'
 
 export function GameHud() {
   const activeNode = useSceneStore((state) => state.activeNode)
@@ -49,7 +50,7 @@ export function GameHud() {
   return (
     // Selalu ltr: posisi menu mengikuti bingkai kamera di safeArea.ts, bukan arah tulisan.
     <div dir="ltr" className="pointer-events-none fixed inset-0 z-10 flex flex-col gap-4 p-3 wide:flex-row full:flex-col full:gap-6 full:p-8">
-      <header className="max-w-sm full:min-h-36 full:max-w-lg">
+      <header className="relative z-10 max-w-sm full:min-h-36 full:max-w-lg">
         {isHero ? (
           <>
             <div className="flex items-center gap-3 full:gap-4">
@@ -136,6 +137,8 @@ export function GameHud() {
           })}
         </ul>
       </nav>
+      {/* Menutupi scene dan menu; header (z-10) tetap tajam di atasnya. */}
+      <ScrollIntro />
     </div>
   )
 }

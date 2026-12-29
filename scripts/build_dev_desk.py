@@ -118,11 +118,12 @@ class Model:
                             segments=segments, profile=0.5, affect="EDGES", clamp_overlap=True)
         self.add(part, mat, position, rotation)
 
-    def slab(self, size, radius, mat, position=(0, 0, 0), rotation=(0, 0, 0), bevel=0.0):
-        """Kotak dengan sudut membulat pada bidang XY, tebal pada Z."""
+    def slab(self, size, radius, mat, position=(0, 0, 0), rotation=(0, 0, 0), bevel=0.0, side=0):
+        """Kotak dengan sudut membulat pada bidang XY, tebal pada Z. side = 1/-1: hanya sudut di sisi +X/-X."""
         part = bmesh.new()
         bmesh.ops.create_cube(part, size=1, matrix=Matrix.Diagonal((*size, 1)))
-        corners = [e for e in part.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 1e-6]
+        corners = [e for e in part.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 1e-6
+                   and e.verts[0].co.x * side >= 0]
         bmesh.ops.bevel(part, geom=corners, offset=radius, segments=8, profile=0.5, affect="EDGES")
         if bevel:
             rims = [e for e in part.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6]
@@ -440,34 +441,31 @@ for size, mat, offset in (
     monitor.box(size, mat, origin + turn @ Vector(offset), bevel=0.006 if size[2] > 0.01 else 0, **second)
 monitor.finish()
 
-phone = Model("mesh_mobile", (0.95, 0.95, -0.1))
+phone = Model("mesh_mobile", (0.95, 0.95, -0.1))  # hanya dudukan; ponselnya dua bagian di bawah
 tilt = (-0.25, 0, 0)
-lean = Euler(tilt).to_matrix()
-
-
-def on_phone(part, size, radius, mat, x=0, y=0, z=0.0, **options):
-    """Menempatkan lempeng pada koordinat lokal ponsel (z ke arah layar)."""
-    part.slab(size, radius, mat, lean @ Vector((x, y, z)), tilt, **options)
-
-
-# Smartphone 20:9: bingkai logam, kaca hampir tanpa bezel, kamera punch-hole
-on_phone(phone, (0.134, 0.286, 0.013), 0.023, "silver", bevel=0.0035)
-on_phone(phone, (0.13, 0.282, 0.0145), 0.021, "glass", bevel=0.002)
-on_phone(phone, (0.124, 0.276, 0.001), 0.018, "screen_violet", z=0.0076)
-for y, height in ((0.065, 0.026), (0.03, 0.026)):  # volume, lalu tombol daya di sisi lain
-    on_phone(phone, (0.003, height, 0.005), 0.001, "silver", x=-0.068, y=y)
-on_phone(phone, (0.003, 0.036, 0.005), 0.001, "silver", x=0.068, y=0.045)
-# Modul tiga kamera di punggung
-on_phone(phone, (0.054, 0.056, 0.006), 0.013, "dark", x=0.032, y=0.106, z=-0.009, bevel=0.002)
-for x, y in ((0.02, 0.118), (0.02, 0.094), (0.044, 0.106)):
-    on_phone(phone, (0.02, 0.02, 0.005), 0.0098, "silver", x=x, y=y, z=-0.0125)
-    on_phone(phone, (0.016, 0.016, 0.006), 0.0078, "glass", x=x, y=y, z=-0.0128)
-# Dudukan
 phone.box((0.08, 0.01, 0.075), "silver", (0, -0.147, 0.03), bevel=0.003)
 phone.box((0.08, 0.014, 0.006), "silver", (0, -0.14, 0.066), bevel=0.002)
 phone.box((0.045, 0.2, 0.008), "silver", (0, -0.1, -0.012), tilt, bevel=0.003)
 phone.slab((0.13, 0.13, 0.012), 0.03, "silver", (0, -0.193, 0), (-math.pi / 2, 0, 0), bevel=0.003)
 phone.finish()
+
+# Ponsel lipat tanpa merek, proporsi 161 x 124 mm saat terbuka. Titik asal kedua bagian di engsel, layar dalam
+# menghadap +Z. FoldPhone.tsx memutar fold_cover pada sumbu Y; ukurannya harus sama dengan di sana.
+FOLD_W, FOLD_H, FOLD_T = 0.153, 0.235, 0.0095
+for name, side in (("fold_base", 1), ("fold_cover", -1)):
+    half = Model(name)
+    half.slab((FOLD_W, FOLD_H, FOLD_T), 0.02, "silver", (side * FOLD_W / 2, 0, -FOLD_T / 2), bevel=0.002, side=side)
+    half.slab((FOLD_W - 0.002, FOLD_H - 0.004, 0.001), 0.018, "black", (side * (FOLD_W / 2 - 0.001), 0, 0), side=side)
+    half.slab((FOLD_W - 0.004, FOLD_H - 0.004, 0.001), 0.018, "dark" if side > 0 else "black",
+              (side * FOLD_W / 2, 0, -FOLD_T), side=side)
+    half.cylinder(0.0046, FOLD_H - 0.001, "silver", (0, 0, -0.0049), sides=20)
+    if side > 0:  # tombol dan kamera belakang
+        half.box((0.003, 0.034, 0.004), "silver", (FOLD_W, 0.045, -FOLD_T / 2), bevel=0.001)
+        half.slab((0.036, 0.078, 0.005), 0.016, "dark", (0.123, 0.066, -FOLD_T - 0.002), bevel=0.0015)
+        for y in (0.084, 0.048):
+            half.cylinder(0.0125, 0.004, "silver", (0.123, y, -FOLD_T - 0.0055), axis="Z", sides=28)
+            half.cylinder(0.0105, 0.004, "glass", (0.123, y, -FOLD_T - 0.006), axis="Z", sides=28)
+    half.finish()
 
 # ---------------------------------------------------------------- Meta Quest 3
 vr = Model("mesh_vr", (1.45, 0.95, 0))

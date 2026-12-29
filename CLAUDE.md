@@ -76,7 +76,10 @@ WebsitePorto/
 │   │   │   ├── CareerTimeline.tsx # Rel waktu setelah Certificates (scrollOffset > 1.0)
 │   │   │   ├── ContactBeacon.tsx # Amplop neon di ujung timeline (node contact)
 │   │   │   ├── Avatar.tsx        # Avatar mengetik (sendi terpisah dari GLB)
-│   │   │   ├── AnimatedScreens.tsx # Isi monitor & smartphone (CanvasTexture)
+│   │   │   ├── AnimatedScreens.tsx # Isi monitor (CanvasTexture)
+│   │   │   ├── FoldPhone.tsx     # Ponsel lipat: terbuka saat node mobile dipilih
+│   │   │   ├── phoneScreens.ts   # Gambar layar luar & dalam ponsel lipat
+│   │   │   ├── screenCanvas.ts   # Hook tekstur kanvas & helper gambar untuk semua layar
 │   │   │   ├── CameraRig.tsx     # Logika GSAP Click-to-Zoom + Scroll Spline
 │   │   │   ├── DeskScene.tsx     # Memuat dev_desk.glb + cincin pemindai & gambar sertifikat
 │   │   │   ├── LidarWall.tsx     # Shader layar interactive wall (berkas LiDAR, gelombang, titik sentuh)

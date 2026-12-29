@@ -1,6 +1,6 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Mesh,
   MeshStandardMaterial,
@@ -14,8 +14,9 @@ import {
 import { CERTIFICATES } from '../../data/certificates'
 import type { TravelNodeId } from '../../data/nodes'
 import type { Vec3 } from '../../data/waypoints'
-import { MonitorScreens, PhoneScreen } from './AnimatedScreens'
+import { MonitorScreens } from './AnimatedScreens'
 import { Avatar } from './Avatar'
+import { FoldPhone } from './FoldPhone'
 import { InteractiveObject } from './InteractiveObject'
 import { LidarWall } from './LidarWall'
 
@@ -38,7 +39,7 @@ const DEVICES: DeviceConfig[] = [
   { node: 'arduino', mesh: 'mesh_arduino', labelPosition: [-1.05, 0.94, 0] },
   { node: 'interactive_table', mesh: 'mesh_interactive_table', labelPosition: [1.75, 1.05, 1.2] },
   { node: 'desktop', mesh: 'mesh_monitor', labelPosition: [0.38, 1.6, -0.55] },
-  { node: 'mobile', mesh: 'mesh_mobile', labelPosition: [0.95, 1.18, -0.1] },
+  { node: 'mobile', mesh: 'mesh_mobile', labelPosition: [0.95, 1.12, -0.1] },
   { node: 'vr', mesh: 'mesh_vr', labelPosition: [1.45, 1.17, 0] },
   { node: 'hololens', mesh: 'mesh_hololens', labelPosition: [2.05, 1.14, 0] },
   { node: 'interactive_wall', mesh: 'mesh_interactive_wall', labelPosition: [5.3, 2.42, -1.05] },
@@ -172,6 +173,10 @@ export function DeskScene() {
   const model = useRef<Group>(null)
   const light = useRef<DirectionalLight>(null)
 
+  const refreshShadow = useCallback(() => {
+    if (light.current) light.current.shadow.needsUpdate = true
+  }, [])
+
   useLayoutEffect(() => {
     model.current?.traverse((object) => {
       // Cincin pemindai (MeshBasicMaterial) bergerak, jadi tidak ikut membuat bayangan.
@@ -184,7 +189,7 @@ export function DeskScene() {
 
   return (
     <group>
-      {/* Model diam, jadi shadow map cukup digambar sekali setelah model dimuat. */}
+      {/* Shadow map hanya digambar setelah model dimuat dan saat ponsel lipat bergerak. */}
       <directionalLight
         ref={light}
         castShadow
@@ -208,7 +213,9 @@ export function DeskScene() {
           <InteractiveObject key={node} node={node} labelPosition={labelPosition}>
             <primitive object={nodes[mesh]} />
             {node === 'desktop' && <MonitorScreens />}
-            {node === 'mobile' && <PhoneScreen />}
+            {node === 'mobile' && (
+              <FoldPhone base={nodes.fold_base} cover={nodes.fold_cover} onMove={refreshShadow} />
+            )}
             {node === 'interactive_table' && <TableScanner />}
             {node === 'interactive_wall' && <LidarWall />}
             {node === 'certificates' &&

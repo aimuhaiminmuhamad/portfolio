@@ -13,26 +13,12 @@ import {
 } from 'three'
 import { playSound, type SoundName } from '../../audio/sound'
 import { findFloorPath, FLOOR, type FloorPoint } from '../../utils/floorPath'
+import { collectSoftMeshes, EarCloth, type SoftMesh } from './catEars'
+import { angleBetween, bendSpine, bendSpineNormal, CatGait } from './catGait'
 
 const START: FloorPoint = { x: 3.1, z: 2.3 }
 const START_HEADING = 0.6
 
-const WALK_SPEED = 0.85
-const RUN_SPEED = 2.4
-/** Sisa jarak yang membuat kucing berlari dengan kecepatan penuh. */
-const RUN_DISTANCE = 3.5
-const TURN_SPEED = 7
-const ARRIVE = 0.03
-/** Jarak tempuh satu siklus langkah. */
-const STRIDE = 0.46
-
-/** Kaki diagonal bergerak bersamaan. */
-const LEGS = [
-  { tag: 'FL', phase: 0 },
-  { tag: 'BR', phase: 0.35 },
-  { tag: 'FR', phase: Math.PI },
-  { tag: 'BL', phase: Math.PI + 0.35 },
-]
 /** Lengkung dasar tiap ruas ekor, dari pangkal: condong ke belakang lalu naik. */
 const TAIL_CURVE = [-0.75, 0.2, 0.25, 0.2, -0.1, -0.35]
 
@@ -99,16 +85,29 @@ function hearFrom(position: Vector3, camera: Camera) {
   }
 }
 
-/** Selisih sudut terpendek, -PI..PI. */
-const angleBetween = (from: number, to: number) =>
-  MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI
-
 interface Rig {
-  body: Object3D
+  gait: CatGait
+  ears: EarCloth[]
+  torso: SoftMesh[]
   head: Object3D
+  headRest: Vector3
   eyes: Object3D
-  legs: { phase: number; upper: Object3D; lower: Object3D }[]
   tail: Object3D[]
+  tailRest: Vector3
+}
+
+const bent = new Vector3()
+
+/** Melengkungkan mesh badan mengikuti punggung saat gallop. */
+function bendTorso(torso: SoftMesh[], flex: number) {
+  for (const { position, normal, restPosition, restNormal } of torso) {
+    for (let index = 0; index < restPosition.length; index += 3) {
+      bendSpine(bent.fromArray(restPosition, index), flex).toArray(position.array, index)
+      bendSpineNormal(bent.fromArray(restNormal, index), restPosition[index + 2], flex).toArray(normal.array, index)
+    }
+    position.needsUpdate = true
+    normal.needsUpdate = true
+  }
 }
 
 /** Kucing di lantai. Klik lantai memunculkan pulse, lalu kucing berjalan ke titik itu. */
@@ -116,7 +115,8 @@ export function FloorCat({ nodes }: { nodes: Record<string, Object3D> }) {
   const root = useRef<Group>(null)
   const rig = useRef<Rig | null>(null)
   const path = useRef<FloorPoint[]>([])
-  const motion = useRef({ heading: START_HEADING, speed: 0, stride: 0 })
+  const torsoFlex = useRef(0)
+  const headPitch = useRef(0)
 
   const pulses = useRef<(Mesh | null)[]>([])
   const nextPulse = useRef(0)
@@ -124,17 +124,22 @@ export function FloorCat({ nodes }: { nodes: Record<string, Object3D> }) {
   const pulseUniforms = useMemo(() => Array.from({ length: PULSE_COUNT }, createPulseUniforms), [])
 
   useLayoutEffect(() => {
+    const head = nodes.cat_head
+    const tail = TAIL_CURVE.map((_, index) => nodes[`cat_tail_${index}`])
+    // Posisi asli disimpan di node, karena model di-cache dan bisa dipasang ulang.
+    for (const node of [head, tail[0]]) node.userData.rest ??= node.position.clone()
     rig.current = {
-      body: nodes.cat_body,
-      head: nodes.cat_head,
+      gait: new CatGait(nodes, START, START_HEADING),
+      ears: [new EarCloth(nodes, 'L'), new EarCloth(nodes, 'R')],
+      torso: collectSoftMeshes(nodes.cat_body),
+      head,
+      headRest: head.userData.rest,
       eyes: nodes.cat_eyes,
-      legs: LEGS.map(({ tag, phase }) => ({
-        phase,
-        upper: nodes[`cat_leg_${tag}`],
-        lower: nodes[`cat_shin_${tag}`],
-      })),
-      tail: TAIL_CURVE.map((_, index) => nodes[`cat_tail_${index}`]),
+      tail,
+      tailRest: tail[0].userData.rest,
     }
+    bendTorso(rig.current.torso, 0)
+    torsoFlex.current = 0
     root.current?.position.set(START.x, 0, START.z)
   }, [nodes])
 
@@ -175,78 +180,61 @@ export function FloorCat({ nodes }: { nodes: Record<string, Object3D> }) {
     if (!root.current || !rig.current) return
     const time = clock.elapsedTime
     const { position } = root.current
-    const state = motion.current
+    const { gait, ears, torso, head, headRest, eyes, tail, tailRest } = rig.current
 
-    let turn = 0
-    let goalSpeed = 0
-    const target = path.current[0]
-    if (target) {
-      const dx = target.x - position.x
-      const dz = target.z - position.z
-      const distance = Math.hypot(dx, dz)
-      let remaining = distance
-      for (let index = 1; index < path.current.length; index++) {
-        const [a, b] = [path.current[index - 1], path.current[index]]
-        remaining += Math.hypot(a.x - b.x, a.z - b.z)
-      }
-      turn = angleBetween(state.heading, Math.atan2(dx, dz))
-      state.heading += turn * (1 - Math.exp(-TURN_SPEED * delta))
-      // Berputar dulu, baru melaju; melambat menjelang tujuan.
-      const cruise = MathUtils.lerp(WALK_SPEED, RUN_SPEED, MathUtils.smoothstep(remaining, 1, RUN_DISTANCE))
-      goalSpeed = cruise * Math.max(0, Math.cos(turn)) * Math.min(1, 0.25 + remaining * 2.5)
-      const step = Math.min(distance, state.speed * delta)
-      if (distance > 0) {
-        position.x += (dx / distance) * step
-        position.z += (dz / distance) * step
-      }
-      const footfall = Math.floor(state.stride / Math.PI)
-      state.stride += (step / STRIDE) * Math.PI * 2
-      // Tiap setengah siklus, sepasang kaki diagonal menapak.
-      if (Math.floor(state.stride / Math.PI) !== footfall) {
-        void playSound(footfall % 2 ? 'step-1' : 'step-2', {
-          ...hearFrom(position, camera),
-          rate: 1.1 + Math.random() * 0.2,
-        })
-      }
-      if (distance - step < ARRIVE) path.current.shift()
-    }
-    state.speed = MathUtils.damp(state.speed, goalSpeed, 8, delta)
-    root.current.rotation.y = state.heading
-
-    const { body, head, eyes, legs, tail } = rig.current
-    const gait = MathUtils.clamp(state.speed / WALK_SPEED, 0, 1)
-    const run = MathUtils.smoothstep(state.speed, WALK_SPEED, RUN_SPEED)
-    const swing = (0.42 + run * 0.28) * gait
-    legs.forEach(({ phase, upper, lower }) => {
-      const cycle = state.stride + phase
-      upper.rotation.x = -Math.sin(cycle) * swing
-      // Lutut menekuk saat kaki terayun ke depan.
-      lower.rotation.x = Math.max(0, Math.cos(cycle)) * swing * 1.5
+    gait.update(delta, path.current, (tag) => {
+      // Telapak belakang mendarat pelan, jadi hanya kaki depan yang terdengar.
+      if (tag[0] !== 'F' || gait.speed < 0.2) return
+      void playSound(tag === 'FL' ? 'step-1' : 'step-2', {
+        ...hearFrom(position, camera),
+        rate: 1.1 + Math.random() * 0.2,
+      })
     })
+    position.set(gait.x, 0, gait.z)
+    root.current.rotation.y = gait.heading
+
+    const { flex, gallop, turn } = gait
+    if (Math.abs(flex - torsoFlex.current) > 0.002) {
+      torsoFlex.current = flex
+      bendTorso(torso, flex)
+    }
+    const walk = Math.min(1, gait.speed / 0.7) * (1 - gallop)
     const breath = Math.sin(time * 2.2)
-    body.position.y = Math.abs(Math.sin(state.stride)) * 0.012 * gait + run * 0.006
-    body.rotation.x = Math.sin(state.stride * 2) * 0.025 * run
-    body.rotation.z = Math.sin(state.stride) * 0.02 * gait
+    bendSpine(head.position.copy(headRest), flex)
+    // Kepala merendah dan maju saat berlari.
+    head.position.y -= gallop * 0.022
+    head.position.z += gallop * 0.014
 
     // Saat berjalan melihat arah tujuan; saat diam sesekali menoleh ke kamera.
     let look = MathUtils.clamp(turn, -0.6, 0.6)
-    let nod = 0.04 + Math.sin(state.stride * 2) * 0.03 * gait
-    if (!target) {
+    let nod = 0.04 + Math.sin(gait.cycle * Math.PI * 4) * 0.025 * walk
+    if (path.current.length === 0) {
       toCamera.copy(camera.position).sub(position)
       const attentive = time % 11 < 7
       look = attentive
-        ? MathUtils.clamp(angleBetween(state.heading, Math.atan2(toCamera.x, toCamera.z)), -0.95, 0.95)
+        ? MathUtils.clamp(angleBetween(gait.heading, Math.atan2(toCamera.x, toCamera.z)), -0.95, 0.95)
         : Math.sin(time * 0.9) * 0.5
       nod = attentive ? -0.14 : 0.05
     }
     head.rotation.y = MathUtils.damp(head.rotation.y, look, 5, delta)
-    head.rotation.x = MathUtils.damp(head.rotation.x, nod + breath * 0.012, 6, delta)
+    // Kepala tetap stabil walaupun badan mengangguk.
+    const pitch = nodes.cat_body.rotation.x
+    headPitch.current = MathUtils.damp(headPitch.current, nod + breath * 0.012, 6, delta)
+    head.rotation.x = headPitch.current - pitch * 0.8
+    head.rotation.z = -nodes.cat_body.rotation.z * 0.7
     eyes.scale.y = time % 4.3 < 0.13 ? 0.08 : 1
 
+    bendSpine(tail[0].position.copy(tailRest), flex)
     tail.forEach((segment, index) => {
-      segment.rotation.x = TAIL_CURVE[index] + Math.sin(time * 1.3 - index * 0.5) * 0.04 - (index === 0 ? run * 0.35 : 0)
-      segment.rotation.z = Math.sin(time * (1.7 + gait * 1.6) - index * 0.55) * (0.07 + index * 0.02)
+      // Saat berlari ekor terentang ke belakang, mengikuti hentakan badan, dan mengimbangi belokan.
+      const curve = TAIL_CURVE[index] * (1 - gallop * 0.45) - (index === 0 ? gallop * 0.75 + pitch : 0)
+      const whip = Math.sin(gait.cycle * Math.PI * 2 - 1 - index * 0.7) * (0.05 + index * 0.015) * gallop
+      segment.rotation.x = curve + Math.sin(time * 1.3 - index * 0.5) * 0.04 + whip
+      const sway = Math.sin(time * 1.7 - index * 0.55) * (0.07 + index * 0.02) * (1 - gallop * 0.6)
+      const counter = MathUtils.clamp(gait.yawRate * gait.speed * 0.02, -0.16, 0.16)
+      segment.rotation.z = MathUtils.damp(segment.rotation.z, sway + counter, 10, delta)
     })
+    for (const ear of ears) ear.update(delta, gait.speed, gait.yawRate)
   })
 
   return (

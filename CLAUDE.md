@@ -93,6 +93,8 @@ WebsitePorto/
 │   │   │   ├── CameraRig.tsx     # Logika GSAP Click-to-Zoom + Scroll Spline
 │   │   │   ├── DeskScene.tsx     # Memuat dev_desk.glb + cincin pemindai & gambar sertifikat
 │   │   │   ├── FloorCat.tsx      # Kucing di lantai: klik lantai -> efek pulse & kucing berjalan ke sana
+│   │   │   ├── catGait.ts        # Langkah kucing: telapak terkunci di lantai (IK), jalan/trot/gallop, lengkung punggung
+│   │   │   ├── catEars.ts        # Simulasi kain (Verlet) untuk telinga kucing
 │   │   │   ├── HoloCube.tsx      # Gedung hologram berputar di dalam kubus
 │   │   │   ├── LidarWall.tsx     # Shader layar interactive wall (berkas LiDAR, gelombang, titik sentuh)
 │   │   │   ├── ObjectLabel.tsx   # Nama perangkat di atas objek (DOM, bukan Html drei)

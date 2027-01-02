@@ -284,7 +284,7 @@ class Model:
         bpy.data.objects.remove(obj)
         self.add(result, mat)
 
-    def spots(self, tree, marks, mat, lift=0.0016):
+    def spots(self, tree, marks, mat, lift=0.0016, scales=(0.5, 1), sides=12):
         """Bercak datar yang mengikuti permukaan. Tiap mark: (titik di luar, titik tujuan, setengah panjang, setengah lebar, putaran)."""
         for start, goal, length, width, turn in marks:
             start, goal = Vector(start), Vector(goal)
@@ -302,13 +302,14 @@ class Model:
                 return part.verts.new(spot + spot_normal * lift)
 
             center = on_surface(0, 0)
-            for scale in (0.5, 1):
-                rings.append([on_surface(length * scale * math.cos(k * math.tau / 12), width * scale * math.sin(k * math.tau / 12))
-                              for k in range(12)])
-            for k in range(12):
-                j = (k + 1) % 12
+            for scale in scales:
+                rings.append([on_surface(length * scale * math.cos(k * math.tau / sides), width * scale * math.sin(k * math.tau / sides))
+                              for k in range(sides)])
+            for k in range(sides):
+                j = (k + 1) % sides
                 part.faces.new((center, rings[0][k], rings[0][j]))
-                part.faces.new((rings[0][k], rings[1][k], rings[1][j], rings[0][j]))
+                for inner, outer in zip(rings, rings[1:]):
+                    part.faces.new((inner[k], outer[k], outer[j], inner[j]))
             part.normal_update()
             if sum((face.normal for face in part.faces), Vector()).dot(normal) < 0:
                 bmesh.ops.reverse_faces(part, faces=part.faces[:])
@@ -822,14 +823,15 @@ eyes.finish(sharp_angle=60)
 
 # ---------------------------------------------------------------- kucing
 # Bergaya serval: telinga besar berjambul, bintik cokelat, ekor bergelang. Menghadap +Z, telapak di y = 0.
-# Kepala, mata, kaki, dan ruas ekor terpisah dengan origin di sendinya; FloorCat.tsx yang menggerakkannya.
+# Kepala, telinga, mata, paha, betis, telapak, dan ruas ekor terpisah dengan origin di sendinya;
+# catGait.ts menggerakkan kaki, catEars.ts mensimulasikan kain telinga.
 rng = random.Random(7)
 cat = Model("cat_body")
 cat.organic([("ball", (0, 0.275, 0.115), (0.07, 0.085, 0.088)), ("ball", (0, 0.29, -0.12), (0.068, 0.078, 0.085)),
              ("limb", (0, 0.285, 0.11), (0, 0.292, -0.12), 0.068, 0.064), ("limb", (0, 0.31, 0.15), (0, 0.4, 0.205), 0.055, 0.045)],
             "fur", voxel=0.008, smooth=5, ratio=0.35)
 tree = BVHTree.FromBMesh(cat.bm)
-cat.spots(tree, [((0, 0.27, 0.5), (0, 0.29, 0.1), 0.05, 0.034, 0)], "fur_light", 0.0012)  # dada
+cat.spots(tree, [((0, 0.27, 0.5), (0, 0.29, 0.1), 0.05, 0.034, 0)], "fur_light", 0.002)  # dada
 marks = []
 for row in range(9):
     z = 0.165 - row * 0.043
@@ -842,7 +844,7 @@ for row in range(9):
         stretch = 1.75 if abs(angle) < 0.7 else 1.25  # garis memanjang di punggung, bulat di perut
         marks.append(((0.3 * math.sin(angle), 0.285 + 0.3 * math.cos(angle), depth), (0, 0.285, depth),
                       size * stretch, size, rng.uniform(-0.3, 0.3)))
-cat.spots(tree, marks, "fur_dark")
+cat.spots(tree, marks, "fur_dark", 0.0026)  # cukup tinggi agar tidak tenggelam saat punggung melengkung
 body = cat.finish(sharp_angle=80)
 
 head = Model("cat_head", (0, 0.4, 0.2), body)
@@ -860,24 +862,29 @@ for side in (-1, 1):
               for dy, dz, size in ((0.018, -0.005, 0.02), (-0.004, 0.0, 0.009), (-0.016, -0.026, 0.009), (0.004, -0.045, 0.011), (0.035, -0.05, 0.01))]
 head.spots(tree, marks, "fur_dark")
 for side in (-1, 1):
-    # Telinga: lembar meruncing yang condong keluar, bagian dalam menghadap depan
-    base, tip = Vector((side * 0.052, 0.098, 0.03)), Vector((side * 0.098, 0.235, 0.022))
-    middle = base.lerp(tip, 0.45) + Vector((side * 0.008, 0, 0))
-    head.organic([("limb", base, middle, 0.044, 0.038), ("limb", middle, tip, 0.038, 0.008)], "fur", voxel=0.005, smooth=3, ratio=0.35)
-    ear = BVHTree.FromBMesh(head.bm)
-    lean = math.atan2(side * 0.046, 0.137)
-    # Normal menghadap depan, jadi "forward" pada spots() adalah +Y; putar mengikuti kemiringan telinga.
-    target = base.lerp(tip, 0.42) + Vector((side * 0.004, 0, 0))
-    head.spots(ear, [(target + Vector((0, 0, 0.2)), target, 0.054, 0.025, -lean)], "ear_inner")
-    back = base.lerp(tip, 0.55)
-    head.spots(ear, [(back - Vector((0, 0, 0.2)), back, 0.032, 0.03, lean)], "fur_dark")
-    for dx in (-0.006, 0.0, 0.007):  # jambul di ujung
-        head.tube([tip - Vector((0, 0.022, 0)), tip + Vector((side * 0.004 + dx * 0.5, 0.012, 0)),
-                   tip + Vector((side * 0.012 + dx * 1.6, 0.036 - abs(dx), 0))], 0.0034, "fur_dark", sides=6)
     for dy in (-0.004, 0.005):  # kumis
         head.tube([(side * 0.026, 0.021 + dy, 0.12), (side * 0.06, 0.022 + dy * 2.4, 0.118), (side * 0.094, 0.014 + dy * 3.6, 0.104)],
                   0.0007, "paper", sides=5)
 head = head.finish(sharp_angle=80)
+for side, tag in ((-1, "L"), (1, "R")):
+    # Telinga: lembar meruncing yang condong keluar, bagian dalam menghadap depan. Origin di pangkalnya;
+    # TIP di catEars.ts harus sama dengan tip di sini.
+    base, tip = Vector((side * 0.052, 0.098, 0.03)), Vector((side * 0.046, 0.137, -0.008))
+    middle = tip * 0.45 + Vector((side * 0.008, 0, 0))
+    ear = Model(f"cat_ear_{tag}", base, head)
+    ear.organic([("limb", (0, 0, 0), middle, 0.044, 0.038), ("limb", middle, tip, 0.038, 0.008)], "fur", voxel=0.0045, smooth=3, ratio=0.6)
+    ear.bm.transform(Matrix.Diagonal((1, 1, 0.7, 1)))  # lebih pipih supaya lenturnya seperti kain
+    tree = BVHTree.FromBMesh(ear.bm)
+    lean = math.atan2(side * 0.046, 0.137)
+    # Normal menghadap depan, jadi "forward" pada spots() adalah +Y; putar mengikuti kemiringan telinga.
+    target = tip * 0.42 + Vector((side * 0.004, 0, 0))
+    ear.spots(tree, [(target + Vector((0, 0, 0.2)), target, 0.054, 0.025, -lean)], "ear_inner", 0.0028, (0.17, 0.33, 0.5, 0.67, 0.83, 1), 24)
+    back = tip * 0.55
+    ear.spots(tree, [(back - Vector((0, 0, 0.2)), back, 0.032, 0.03, lean)], "fur_dark", 0.0028, (0.25, 0.5, 0.75, 1), 24)
+    for dx in (-0.006, 0.0, 0.007):  # jambul di ujung
+        ear.tube([tip - Vector((0, 0.022, 0)), tip + Vector((side * 0.004 + dx * 0.5, 0.012, 0)),
+                  tip + Vector((side * 0.012 + dx * 1.6, 0.036 - abs(dx), 0))], 0.0034, "fur_dark", sides=6)
+    ear.finish(sharp_angle=80)
 eyes = Model("cat_eyes", (0, 0.063, 0.0), head)
 for side in (-1, 1):
     turn = (0, side * 0.42, 0)
@@ -905,14 +912,20 @@ for end, (joint, thigh, shin, (top, knee, ankle)) in LEGS.items():
         upper = upper.finish(sharp_angle=80)
         lower = Model(f"cat_shin_{end}{tag}", thigh, upper)
         foot = Vector((0, shin.y, shin.z))
-        lower.organic([("limb", (0, 0, 0), foot * 0.86, knee, ankle), ("ball", foot + Vector((0, 0.006, 0.014)), (0.026, 0.0185, 0.034))],
-                      "fur", voxel=0.0055, smooth=3, ratio=0.35)
+        heel = foot * 0.86
+        lower.organic([("limb", (0, 0, 0), heel, knee, ankle)], "fur", voxel=0.0055, smooth=3, ratio=0.35)
         tree = BVHTree.FromBMesh(lower.bm)
         lower.spots(tree, [(foot * k + Vector((side * 0.2, 0, dz)), foot * k + Vector((0, 0, dz)), 0.006, 0.0045, 0)
                            for k, dz in ((0.12, 0.008), (0.32, -0.006), (0.5, 0.005), (0.68, -0.004))], "fur_dark")
+        lower = lower.finish(sharp_angle=80)
+        # Telapak terpisah supaya tetap rata di lantai saat betis miring.
+        paw = Model(f"cat_paw_{end}{tag}", heel, lower)
+        sole = foot - heel
+        paw.organic([("limb", (0, 0, 0), sole * 0.5, ankle, ankle), ("ball", sole + Vector((0, 0.006, 0.014)), (0.026, 0.0185, 0.034))],
+                    "fur", voxel=0.0055, smooth=3, ratio=0.35)
         for toe in (-0.008, 0.008):
-            lower.box((0.0016, 0.012, 0.004), "fur_dark", foot + Vector((toe, 0.004, 0.0465)))
-        lower.finish(sharp_angle=80)
+            paw.box((0.0016, 0.012, 0.004), "fur_dark", sole + Vector((toe, 0.004, 0.0465)))
+        paw.finish(sharp_angle=80)
 
 # Ekor: tiap ruas anak dari ruas sebelumnya, arah +Y; lengkungnya diatur FloorCat.tsx
 parent, joint = body, Vector((0, 0.325, -0.19))
